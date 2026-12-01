@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84b67daaa623e8c4cbde606a87d32936, type: 3}
+  m_Name: UIWindowCatalog
+  m_EditorClassIdentifier: 
+  entries:
+  - key: HudWindow
+    prefab: {fileID: 2702497716531755772, guid: 742f4ee01c0340f48899dab15fd3cc14, type: 3}
+    layer: 15
+    exclusive: 0
+  - key: MainMenuWindow
+    prefab: {fileID: 9145772616043103794, guid: 26fe6b6e77ac59f4fa2c537875f6a001, type: 3}
+    layer: 10
+    exclusive: 1
+  - key: ResourceDialogWindow
+    prefab: {fileID: 798770666930812337, guid: 2dab312142302594c9e8b4af5cf5d0bb, type: 3}
+    layer: 20
+    exclusive: 0
+  - key: SettingsWindow
+    prefab: {fileID: 3755011326440117266, guid: 0302e2fabe6050647a58a5848fe958d0, type: 3}
+    layer: 20
+    exclusive: 0
+  - key: ConfirmDialogWindow
+    prefab: {fileID: 6030932965223141879, guid: 26561a216c4fb24408829792d4143998, type: 3}
+    layer: 20
+    exclusive: 0
+  - key: ListDialogWindow
+    prefab: {fileID: 963934712794126399, guid: 866b689c693a05846a33aea3d021c8ae, type: 3}
+    layer: 20
+    exclusive: 0
+  - key: LuckyWheelWindow
+    prefab: {fileID: 1833736439304078246, guid: 242790906ae057341a7de4198d83babf, type: 3}
+    layer: 20
+    exclusive: 0
+  - key: ResultWindow
+    prefab: {fileID: 6672687293443505010, guid: a86eb5c73c818e34085992c9c91c1d2b, type: 3}
+    layer: 20
+    exclusive: 0
+  - key: ToastWindow
+    prefab: {fileID: 7219951451673988164, guid: 733aeab3fa86f7045afd0c0976066e77, type: 3}
+    layer: 30
+    exclusive: 0

@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58eaf70b038b24648bfd12c6dbc1bb1e, type: 3}
+  m_Name: UIDataInfo
+  m_EditorClassIdentifier: 
+  uIRewardDatas:
+  - ID: 101
+    _Sprite: {fileID: 21300000, guid: 97d7a111290679644969b2074d17b7ea, type: 3}
+  - ID: 999999
+    _Sprite: {fileID: 21300000, guid: 6f9ad2bd56ef78c43ad017a0baed1bda, type: 3}
+  TrophDatas:
+  - ID: 101
+    Sprite: {fileID: 21300000, guid: 09e82c6d3bf4441418919f81bdf97fb7, type: 3}
+    Shade: {fileID: 21300000, guid: 555a0e1e7ed7da645a5fdd8138a52785, type: 3}
+    UnlockValue: 50
+  - ID: 102
+    Sprite: {fileID: 21300000, guid: 27339c21ca4db244a89597bede0afcf6, type: 3}
+    Shade: {fileID: 21300000, guid: 555a0e1e7ed7da645a5fdd8138a52785, type: 3}
+    UnlockValue: 130
+  - ID: 103
+    Sprite: {fileID: 21300000, guid: 9fe3074088c0d1c4c85bab70f36cbdb8, type: 3}
+    Shade: {fileID: 21300000, guid: 20beb11afdc6fa6438e72f46c8111a65, type: 3}
+    UnlockValue: 250
+  - ID: 104
+    Sprite: {fileID: 21300000, guid: 211f42ca1d1b3b54e8c94a64d19fdea6, type: 3}
+    Shade: {fileID: 21300000, guid: 4b8d5ece1cc627041a33cbe678a92006, type: 3}
+    UnlockValue: 420
+  - ID: 105
+    Sprite: {fileID: 21300000, guid: b03d1c6042688cd43be3ae1c81c3d1ad, type: 3}
+    Shade: {fileID: 21300000, guid: a263e7449f1a4e8468bd578efe9a7407, type: 3}
+    UnlockValue: 630
+  - ID: 106
+    Sprite: {fileID: 21300000, guid: e72bfb545a80ce3458bcd809fa62f05d, type: 3}
+    Shade: {fileID: 21300000, guid: 19bc1e4b187bf6a45a1dddae3b2b6bfb, type: 3}
+    UnlockValue: 900

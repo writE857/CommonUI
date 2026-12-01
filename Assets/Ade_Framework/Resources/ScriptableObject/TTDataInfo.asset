@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a378bc8943b7499aab336037140d5cd2, type: 3}
+  m_Name: TTDataInfo
+  m_EditorClassIdentifier: 
+  ClientVersionCode: 6
+  ShareId: 325bk66di17699qn9e
+  SubscribeTmplIds: []
+  FeedContentIDs:
+  - CONTENT15200877314
+  - CONTENT15421139458
+  FeedRepeatContentID: CONTENT15200877314

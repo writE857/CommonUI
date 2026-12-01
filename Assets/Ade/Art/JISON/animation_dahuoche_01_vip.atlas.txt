@@ -1,0 +1,16 @@
+animation_dahuoche_01_vip.png
+size:1024,492
+filter:Linear,Linear
+pma:true
+vip/slche-vip-body
+bounds:2,2,633,387
+vip/slche-vip-doors
+bounds:637,2,95,358
+vip/slche-vip-front-wheel
+bounds:734,2,131,131
+vip/slche-vip-rear-wheel
+bounds:867,2,131,131
+vip/slche-vip-front-helper
+bounds:2,391,114,99
+vip/slche-vip-rear-fender
+bounds:118,391,138,57

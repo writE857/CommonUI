@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 638495b7f5ed43d0890d34044ddf12c4, type: 3}
+  m_Name: CurrentGameConfig
+  m_EditorClassIdentifier: 
+  gameName: "\u8FD9\u5858\u6211\u5305\u4E86"
+  gameKey: rent-pool
+  legacyStorageIdentity:
+  backend:
+    environmentName: "\u633A\u6709\u8282\u594F\uFF08\u4E34\u65F6\u63A5\u5165\uFF09"
+    apiBaseUrl: https://jczw.online
+    projectId: 4
+    requestTimeoutSeconds: 20
+  douyin:
+    appId: tte09a96277ee706ec07
+    content: {fileID: 11400000, guid: fe5900cf5a92bf14d97330e1cd878e21, type: 2}
+    ads: {fileID: 11400000, guid: 51864e8492d28544ab2f0783754afc0f, type: 2}
+    miniProgram:
+      appId: ttefb4990971d00feb01
+      path: 
+      environment: 0
+  wechat:
+    appId: 
+    content: {fileID: 11400000, guid: 40cee3f025d341a7bfef871aef4acf97, type: 2}
+    ads: {fileID: 11400000, guid: e5561fc107ca462ea08dc468b35d40c6, type: 2}
+    miniProgram:
+      appId: wxabb753f4ba75f1f9
+      path: /pages/gift/list/index
+      environment: 3
+  douyinLeaderboard:
+    rankType: day
+    dataType: 1
+    relationType: all
+    suffix: "\u5355"
+    zoneId: default
+    rankTitle: "\u4ECA\u65E5\u53D1\u8D27\u699C"
+    backendBoardCode: 

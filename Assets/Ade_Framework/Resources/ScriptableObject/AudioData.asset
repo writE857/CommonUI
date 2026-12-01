@@ -1,0 +1,108 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d99d98e1b7ba04618ad8bddb2f082101, type: 3}
+  m_Name: AudioData
+  m_EditorClassIdentifier: 
+  carss: []
+  istest: 0
+  IsClose: 0
+  sounds:
+  - name: MainHMIBackgroundBGM
+    clip: {fileID: 8300000, guid: c3fdd0e275f07194d96bcabaa1449de7, type: 3}
+    volume: 1
+    volumeVariance: 0
+    pitch: 1
+    pitchVariance: 0
+    loop: 1
+    type: 0
+    mixerGroup: {fileID: 0}
+    source: {fileID: 0}
+  - name: GameBackgroundBGM
+    clip: {fileID: 8300000, guid: c3fdd0e275f07194d96bcabaa1449de7, type: 3}
+    volume: 1
+    volumeVariance: 0
+    pitch: 1
+    pitchVariance: 0
+    loop: 1
+    type: 0
+    mixerGroup: {fileID: 0}
+    source: {fileID: 0}
+  - name: CouncilClick
+    clip: {fileID: 8300000, guid: bdda193f30b941c4b88cf4d3908bb074, type: 3}
+    volume: 1
+    volumeVariance: 0
+    pitch: 1
+    pitchVariance: 0
+    loop: 0
+    type: 1
+    mixerGroup: {fileID: 0}
+    source: {fileID: 0}
+  - name: UI
+    clip: {fileID: 8300000, guid: bdda193f30b941c4b88cf4d3908bb074, type: 3}
+    volume: 1
+    volumeVariance: 0
+    pitch: 1
+    pitchVariance: 0
+    loop: 0
+    type: 1
+    mixerGroup: {fileID: 0}
+    source: {fileID: 0}
+  - name: UIStart
+    clip: {fileID: 8300000, guid: d891ac11fdc22c3488441e91c12cbbaa, type: 3}
+    volume: 1
+    volumeVariance: 0
+    pitch: 1
+    pitchVariance: 0
+    loop: 0
+    type: 1
+    mixerGroup: {fileID: 0}
+    source: {fileID: 0}
+  - name: BoardItemClick
+    clip: {fileID: 8300000, guid: d2b73f9025e84a3a980ac45fa947b49d, type: 3}
+    volume: 0.48
+    volumeVariance: 0.02
+    pitch: 1
+    pitchVariance: 0.045
+    loop: 0
+    type: 1
+    mixerGroup: {fileID: 0}
+    source: {fileID: 0}
+  - name: BoardMerge
+    clip: {fileID: 8300000, guid: a8962d7fa52b40548e3514e88f37c003, type: 3}
+    volume: 0.68
+    volumeVariance: 0.015
+    pitch: 1
+    pitchVariance: 0.025
+    loop: 0
+    type: 1
+    mixerGroup: {fileID: 0}
+    source: {fileID: 0}
+  - name: TruckEnter
+    clip: {fileID: 8300000, guid: 9c15fef4ac04dc5458f5450c50b615f7, type: 3}
+    volume: 1
+    volumeVariance: 0
+    pitch: 1
+    pitchVariance: 0
+    loop: 0
+    type: 1
+    mixerGroup: {fileID: 0}
+    source: {fileID: 0}
+  - name: TricycleExit
+    clip: {fileID: 8300000, guid: 63604979ce827074b9a31079c906c949, type: 3}
+    volume: 1
+    volumeVariance: 0
+    pitch: 1
+    pitchVariance: 0
+    loop: 0
+    type: 1
+    mixerGroup: {fileID: 0}
+    source: {fileID: 0}

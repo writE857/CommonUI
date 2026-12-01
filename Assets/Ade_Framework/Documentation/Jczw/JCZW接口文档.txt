@@ -1,0 +1,652 @@
+JCZW Unity 客户端接口文档
+========================================
+版本：2026-09-03
+适用：Unity 微信小游戏、抖音小游戏
+
+本版更新
+----------------------------------------
+1. 接入项目用户云存档 GET/PUT 接口，支持完整 JSON、revision 乐观并发和 request_id 幂等。
+2. 新增 GetJczwUserData、SaveJczwUserData 和 CreateJczwUserDataRequestId 业务入口。
+3. 云存档接口收到 401 时自动重新平台登录并用原请求重试一次。
+4. 补充 USER_DATA_REVISION_CONFLICT、USER_DATA_REQUEST_ID_CONFLICT 和 1 MiB 限制。
+5. 删除云存档联调测试脚本；SDK 不再自动创建“上传 +1”和“拉取”测试按钮。
+
+阅读规则
+----------------------------------------
+1. 业务代码优先调用 AdeSDK.Instance，不要直接调用 JczwApiClient、平台 SDK 或拼接 URL。
+2. 不要在代码、日志、埋点或本地文件中保存平台 code、Bearer token、AppSecret、绑定码或完整响应。
+3. 下文的后端路径均相对于 API 根地址。
+4. 字段名区分大小写，成就接口中的 TaskID 必须保持大写 ID。
+5. “可领取任务”接口不读取云存档或游戏进度；任务是否完成由游戏根据 TargetValue 和自己的进度判断。
+5. 事件接口返回当前用户、当前周期的全量任务和成就；IsReceived 表示是否已领取。
+6. 成就接口不读取云存档或游戏进度；任务是否完成由游戏根据 TargetValue 和自己的进度判断。
+
+
+一、业务入口快速索引
+----------------------------------------
+初始化（推荐启动入口）：
+    AdeSDK.Instance.Init(Action onComplete)
+
+手动登录/重试：
+    AdeSDK.Instance.OnLogin(Action<bool> callback)
+
+登录状态和事件：
+    AdeSDK.Instance.IsJczwLoginReady
+    AdeSDK.Instance.IsJczwLoginInProgress
+    AdeSDK.Instance.CurrentJczwLoginState
+    AdeSDK.Instance.JczwLoginSucceeded
+    AdeSDK.Instance.JczwLoginFailed
+    AdeSDK.Instance.JczwLoginStateChanged
+
+当前用户和礼品券余额：
+    AdeSDK.Instance.JczwUserId
+    AdeSDK.Instance.user_id
+    AdeSDK.Instance.JczwCouponBalance
+    AdeSDK.Instance.coupon_balance
+
+刷新礼品券余额：
+    AdeSDK.Instance.RefreshJczwCouponBalance(
+        Action<int> onSuccess,
+        Action<JczwApiError> onFailure)
+
+获取当前玩家完整云存档：
+    AdeSDK.Instance.GetJczwUserData(
+        Action<JczwUserDataSnapshot> onSuccess,
+        Action<JczwApiError> onFailure)
+
+生成一次新的云存档逻辑保存 ID：
+    string requestId = AdeSDK.Instance.CreateJczwUserDataRequestId()
+
+完整上传玩家云存档：
+    AdeSDK.Instance.SaveJczwUserData(
+        string baseRevision,
+        int schemaVersion,
+        string requestId,
+        string dataJson,
+        Action<JczwUserDataSaveResult> onSuccess,
+        Action<JczwApiError> onFailure)
+
+云存档 UI：
+    SDK 不自动创建测试按钮或测试面板。
+    项目业务按需要调用上述 GetJczwUserData 和 SaveJczwUserData 接入自己的界面。
+
+获取当前周期的全部成就与任务事件：
+    AdeSDK.Instance.GetJczwAchievementEvents(
+        Action<JczwAchievementEventsData> onSuccess,
+        Action<JczwApiError> onFailure)
+
+上报并领取成就任务：
+    AdeSDK.Instance.ClaimJczwAchievementTask(
+        int taskId,
+        Action<JczwAchievementClaimResult> onSuccess,
+        Action<JczwAchievementClaimError> onFailure)
+
+领取状态：
+    AdeSDK.Instance.IsJczwAchievementClaiming
+    AdeSDK.Instance.CurrentJczwAchievementClaimState
+    AdeSDK.Instance.JczwAchievementClaimStateChanged
+
+恢复或放弃待重试任务：
+    AdeSDK.Instance.TryGetPendingJczwAchievementTask(out int taskId)
+    AdeSDK.Instance.DiscardPendingJczwAchievementTask()
+
+清理当前平台登录缓存：
+    AdeSDK.Instance.ClearJczwLoginData()
+
+抖音生成兑换绑定码（仅 Ade_TT）：
+    AdeSDK.Instance.CreateJczwDouyinBindCode(
+        Action<JczwDouyinBindCodeData> onSuccess,
+        Action<JczwApiError> onFailure)
+
+微信礼品券领取（仅 Ade_WX）：
+    AdeSDK 初始化后自动创建 JczwWechatClaimPanel。
+    登录 Ready 后面板显示余额和“前往领取”按钮，点击后跳转目标微信小程序。
+    业务层没有对应的手动 AdeSDK 方法；不使用内置面板时可自行接入 WechatMiniProgramBridge。
+
+
+二、最常用的业务流程
+----------------------------------------
+
+2.1 启动和登录
+
+推荐调用顺序：
+    1. AdeSDK.Instance.Init(onComplete)
+    2. 在 onComplete 中检查 IsJczwLoginReady
+    3. 未 Ready 时调用 AdeSDK.Instance.OnLogin(callback) 重试
+    4. Ready 后再调用任务、余额或绑定码接口
+
+Init 内部自动执行：
+    平台 SDK 初始化
+      -> 读取当前平台缓存会话
+      -> 缓存有效：GET /api/user/me -> GET /api/coupons/balance
+      -> 缓存缺失、过期或 401：平台 Login 获取一次性 code
+      -> POST /api/auth/platform-login
+      -> GET /api/user/me -> GET /api/coupons/balance
+      -> 登录状态 Ready
+
+Init 回调表示本轮登录流程已经结束（成功或失败），不保证一定成功。
+业务必须用 IsJczwLoginReady 判断能否进入 JCZW 业务；失败可调用 OnLogin 重试。
+
+
+2.2 展示全量任务和成就（重点）
+
+正确顺序：
+    1. Init
+    2. 确认 IsJczwLoginReady；未登录先 OnLogin
+    3. 调用 GetJczwAchievementEvents
+    4. 读取成功回调中的 data.events
+    5. IsReceived=true 的事件显示“已领取”并禁用领取按钮
+    6. IsReceived=false 时，用 TaskID 查询游戏进度并与 TargetValue 比较
+    7. 进度不足显示“未完成”，进度达标显示“可领取”
+    8. 所有事件都保留在列表中，不按完成或领取状态过滤
+
+示例：
+    using Ade_Framework;
+    using Ade_Framework.Jczw;
+
+    public void ShowAchievementEvents()
+    {
+        AdeSDK sdk = AdeSDK.Instance;
+        if (!sdk.IsJczwLoginReady)
+        {
+            sdk.OnLogin(success =>
+            {
+                if (success)
+                {
+                    LoadTaskList(sdk);
+                }
+                else
+                {
+                    ShowError(sdk.LastJczwLoginError == null
+                        ? "JCZW 登录失败"
+                        : sdk.LastJczwLoginError.message);
+                }
+            });
+            return;
+        }
+
+        LoadTaskList(sdk);
+    }
+
+    private void LoadTaskList(AdeSDK sdk)
+    {
+        sdk.GetJczwAchievementEvents(
+            data =>
+            {
+                JczwAchievementEvent[] events = data == null || data.events == null
+                    ? new JczwAchievementEvent[0]
+                    : data.events;
+                RenderTasks(events);
+            },
+            error => ShowError(error == null ? "获取任务失败" : error.message));
+    }
+
+说明：
+    - events 是当前项目、当前用户、当前周期的全量任务和成就集合，不是游戏进度明细。
+    - Daily 按 Asia/Shanghai 自然日刷新；Weekly 按周一 00:00 刷新。
+    - achievement 成功领取后仍会返回，IsReceived=true。
+    - 成就模块不读取或计算游戏进度，GetGameProgress 由游戏业务实现；云存档需由业务单独调用 2.5 的接口。
+    - IsReceived 由服务端按当前用户和领取周期计算，前端不覆盖服务端状态。
+
+
+2.3 领取任务并刷新列表
+
+调用顺序：
+    1. 本地进度达到 TargetValue 后调用 ClaimJczwAchievementTask(task.TaskID, ...)。
+    2. 成功回调中使用 result.Event.RewardID/RewardCount 发放游戏内非券奖励。
+    3. 使用 sdk.JczwCouponBalance 或 result.coupon_balance_after 展示券余额。
+    4. 成功或 TaskUnavailable 后重新调用 GetJczwAchievementEvents。
+
+示例：
+    public void ClaimTask(int taskId)
+    {
+        AdeSDK sdk = AdeSDK.Instance;
+        if (!sdk.IsJczwLoginReady || sdk.IsJczwAchievementClaiming)
+        {
+            return;
+        }
+
+        sdk.ClaimJczwAchievementTask(
+            taskId,
+            result =>
+            {
+                // 只按服务端成功响应发放游戏内奖励，并做好本地幂等。
+                GrantGameRewards(result.Event.RewardID, result.Event.RewardCount);
+                ShowCouponBalance(sdk.JczwCouponBalance);
+                LoadTaskList(sdk);
+            },
+            error =>
+            {
+                if (error != null
+                    && error.state == JczwAchievementClaimState.TaskUnavailable)
+                {
+                    LoadTaskList(sdk);
+                    return;
+                }
+
+                ShowError(error == null ? "领取失败" : error.message);
+            });
+    }
+
+注意：
+    - 不要提交奖励数量、任务类型、完成进度或时间戳。
+    - client_event_id 由 SDK 创建并持久化，同一 TaskID 重试时业务层不要替换。
+    - 游戏奖励以成功响应 result.Event 为准，不能使用旧任务列表中的奖励代替。
+    - SDK 会应用 coupon_balance_after，并异步调用余额接口做最终校验。
+
+
+2.4 网络失败后恢复领取
+
+调用顺序：
+    1. 领取返回 RetryableError，或应用在请求中断/超时后恢复。
+    2. 必要时调用 OnLogin 确保会话 Ready。
+    3. 调用 TryGetPendingJczwAchievementTask(out taskId)。
+    4. 返回 true 时，用同一个 taskId 再次调用 ClaimJczwAchievementTask。
+    5. 只有明确不再重试时，才调用 DiscardPendingJczwAchievementTask。
+
+Pending 同时绑定 project_id、platform、user_id、TaskID 和 client_event_id。
+存在待重试任务时不要领取另一个 TaskID。
+
+
+2.5 玩家云存档
+
+推荐调用顺序：
+    1. 登录 Ready 后调用 GetJczwUserData。
+    2. exists=false：用 revision="0" 初始化本地新存档。
+    3. exists=true：解析 data_json，并保存 revision 和 schema_version。
+    4. 保存前调用 CreateJczwUserDataRequestId 生成一次逻辑保存 ID。
+    5. 调用 SaveJczwUserData，传完整 JSON 对象和当前 revision。
+    6. 成功后立即用 result.revision 覆盖本地 revision。
+
+示例：
+    using System;
+    using Ade_Framework;
+    using Ade_Framework.Jczw;
+    using UnityEngine;
+
+    [Serializable]
+    public sealed class GameSaveData
+    {
+        public int coins;
+        public int unlockedLevel;
+    }
+
+    public void SaveCloudData(GameSaveData save, string currentRevision)
+    {
+        AdeSDK sdk = AdeSDK.Instance;
+        string requestId = sdk.CreateJczwUserDataRequestId();
+        string dataJson = JsonUtility.ToJson(save);
+
+        sdk.SaveJczwUserData(
+            currentRevision,
+            1,
+            requestId,
+            dataJson,
+            result => StoreRevision(result.revision),
+            error => HandleCloudSaveError(error));
+    }
+
+重要规则：
+    - dataJson 必须是完整 JSON 对象，不支持数组、标量或局部字段更新。
+    - 规范化后的 data_json 最大 1048576 个 UTF-8 字节（1 MiB）。
+    - 网络结果未知时必须用同一个 requestId、baseRevision、schemaVersion 和 dataJson 重试。
+    - 新的一次逻辑保存必须生成新的 requestId。
+    - USER_DATA_REVISION_CONFLICT 时重新 GET，再由游戏选择云端、本地或合并。
+    - 不能把 error.currentRevision 直接作为 baseRevision 强行覆盖云端。
+    - data_json 可以保存客户端负责的数据，不能保存礼品券、订单、库存等服务端权威数据。
+
+
+2.6 礼品券领取入口
+
+抖音（Ade_TT）：
+    1. 登录 Ready 后点击积分商城，先展示链接面板，再调用 CreateJczwDouyinBindCode。
+    2. 展示并复制后端返回的完整 data.url_link，不追加参数，不直接拉起小程序。
+    3. 链接和绑定码同时有效时才允许复制；倒计时取 expire_at 和 url_link_expire_at 的较早值。
+    4. 关闭重开可重新获取；链接、绑定码都不写日志、埋点或 PlayerPrefs。
+
+微信（Ade_WX）：
+    1. 登录 Ready 后 JczwWechatClaimPanel 自动显示当前券余额。
+    2. 玩家点击“前往领取”。
+    3. 客户端通过 WX.NavigateToMiniProgram 跳转目标小程序完成兑换。
+    4. 跳转参数不传 JCZW token、user_id 或 AppSecret。
+    5. Editor、Ade_Debug 或非真实微信构建不能验证跳转能力。
+
+当前微信目标：
+    appId：wxabb753f4ba75f1f9
+    path：/pages/gift/list/index
+    envVersion：Development Build 使用 trial，正式 Build 使用 release
+
+
+三、基础配置
+----------------------------------------
+项目配置入口：
+    Unity 菜单 Ade_Tools / 新游戏配置
+    固定加载 SO：Assets/Ade_Framework/Resources/ScriptableObject/AdeGameConfigSettings.asset
+    activeGame 指向当前游戏 / 环境的 AdeGameConfig。
+
+SO 参数：
+    backend.apiBaseUrl：API HTTPS 根地址
+    backend.projectId：后端提供的项目 ID（新游戏必须填写自己的 ID）
+    backend.requestTimeoutSeconds：请求超时秒数
+    当前平台 content.ClientVersionCode：客户端版本号唯一来源
+    douyin / wechat：小游戏 AppID、分享/订阅/推荐流、广告及小程序跳转配置
+    douyinLeaderboard：抖音榜显示和后端 board_code 对应参数
+
+运行时加载：Ade_Framework.Configuration.AdeGameConfigManager
+创建客户端参数：JczwClientConfig.CreateForCurrentBuild() 统一从 SO 读取。
+不再通过改代码常量切换项目；接口路径和协议常量仍由 JczwApiConstants 维护。
+完整前后端配置表：Assets/Ade_Framework/Documentation/新游戏配置指南.md
+平台密钥只配置在服务端，不填写进客户端 SO。
+
+平台编译宏：
+    抖音小游戏：      Ade_TT，后端 platform=DOUYIN
+    微信小游戏：      Ade_WX，后端 platform=WECHAT
+
+Ade_TT 与 Ade_WX 不能同时启用。正式包不要启用 Ade_Debug，否则不会调用真实平台登录。
+JczwBootstrap.cs 仅适用于不经过 AdeSDK 的独立场景；当前项目不要重复挂载。
+
+
+四、统一请求和响应
+----------------------------------------
+需要登录的请求都带请求头：
+    Authorization: Bearer <token>
+    Accept: application/json
+
+POST/PUT JSON 请求额外带：
+    Content-Type: application/json
+
+标准成功响应通常为：
+    {
+      "code": 0,
+      "message": "OK",
+      "data": { ... }
+    }
+
+业务代码不需要手动设置 Authorization；AdeSDK/JczwApiClient 会自动处理。
+
+JczwApiError 字段：
+    httpStatusCode           HTTP 状态码；本地错误为 0
+    apiCode                  服务端业务 code；无响应体时为 0
+    businessStatus           字符串业务状态
+    message                  可展示的简短错误消息
+    isNetworkError           是否网络错误
+    requiresNewPlatformCode  是否需要重新平台登录
+    isBlocking               是否配置/契约阻断错误
+    currentRevision          云存档版本冲突时的服务端当前 revision；其他错误为空
+
+
+五、后端接口明细
+----------------------------------------
+
+5.1 健康检查
+
+请求：GET /api/health
+登录：不需要
+Unity 底层方法：JczwApiClient.HealthCheck(...)
+响应字段：status、code、message。仅用于健康检查，不作为业务领取入口。
+
+
+5.2 平台登录换取 JCZW 会话
+
+请求：POST /api/auth/platform-login
+请求体：
+    {
+      "platform": "DOUYIN",
+      "app_type": "MINI_GAME",
+      "project_id": 1,
+      "code": "<平台一次性登录 code>",
+      "nickname": ""
+    }
+
+platform 为 WECHAT 或 DOUYIN；app_type 固定为 MINI_GAME。
+code 是 WX.Login/TT.Login 返回的一次性 code，只能使用一次。
+成功 data：token、token_type、expires_in、platform、app_type、user_id、
+coupon_balance、union_bind_status、is_new_user。
+该接口由 AdeSDK 登录流程调用，业务一般不直接调用，token 不得记录。
+
+
+5.3 当前用户身份校验
+
+请求：GET /api/user/me?platform=DOUYIN&user_id=20001
+请求头：Authorization: Bearer <token>
+成功 data：platform、app_type、user_id、coupon_balance、union_bind_status。
+Unity 底层方法：JczwApiClient.GetUserMe(...)
+登录流程自动调用，业务一般不直接调用。
+
+
+5.4 查询礼品券余额
+
+请求：GET /api/coupons/balance?platform=DOUYIN&user_id=20001
+请求头：Authorization: Bearer <token>
+成功 data：platform、user_id、coupon_balance。
+Unity 业务入口：AdeSDK.Instance.RefreshJczwCouponBalance(...)
+内存读取：AdeSDK.Instance.JczwCouponBalance 或 coupon_balance。
+
+
+5.5 获取当前周期全部成就与任务事件
+
+请求：GET /api/game/events/available?project_id=1&platform=DOUYIN&user_id=20001
+请求头：Authorization: Bearer <token>
+Unity 业务入口：AdeSDK.Instance.GetJczwAchievementEvents(...)
+
+成功 data：
+    project_id、platform、user_id、timezone、server_time、data_environment、events
+
+events 每项字段：
+    TaskID       任务 ID，int
+    TaskType     Daily、Weekly 或 achievement
+    Name         任务名称
+    Description  任务描述
+    TargetValue  前端判断目标值
+    RewardID     游戏内奖励 ID 数组
+    RewardCount  游戏内奖励数量数组
+    CreditsUnm   后端直接发放的礼品券数量
+    IsReceived   当前用户在当前领取周期是否已领取
+
+服务端返回当前周期的全量事件；前端不要自行计算周期或覆盖 IsReceived。
+
+前端分类规则：
+    - TaskID 以 1 开头：成就。
+    - TaskID 以 2 开头：任务。
+    - TaskID 以 7 开头：七日签到。
+    - TaskID 以 8 开头：TaskType 为 Daily/Weekly 时归入任务，为 achievement 时归入成就。
+
+
+5.6 上报并领取成就任务
+
+请求：POST /api/game/events
+请求头：Authorization: Bearer <token>
+         Content-Type: application/json
+请求体：
+    {
+      "project_id": 1,
+      "platform": "DOUYIN",
+      "user_id": 20001,
+      "TaskID": 210001,
+      "client_event_id": "generated-by-sdk"
+    }
+
+请求字段只有 project_id、platform、user_id、TaskID、client_event_id。
+成功 data：
+    status                REWARDED
+    client_event_id       本次幂等 ID
+    credits_awarded       实际发放礼品券数量，可能为 0
+    coupon_balance_after  领取后的绝对券余额
+    event                 服务端返回的完整任务配置
+
+Unity 业务入口：AdeSDK.Instance.ClaimJczwAchievementTask(...)
+event.RewardID/RewardCount 由游戏发放非券奖励，CreditsUnm 由后端发放礼品券。
+
+
+5.7 获取当前玩家云存档
+
+请求：GET /api/game/user-data
+请求头：Authorization: Bearer <token>
+Unity 业务入口：AdeSDK.Instance.GetJczwUserData(...)
+
+身份信息全部来自 Bearer token，请求不提交 project_id、platform 或 user_id。
+
+成功 data：
+    exists          是否已经存在云存档
+    schema_version  游戏客户端定义的结构版本
+    revision        十进制字符串；下一次 PUT 时作为 base_revision
+    content_hash    规范化 data_json 的 SHA-256
+    data_json       完整 JSON 对象；SDK 以原始 JSON 字符串返回
+    updated_at      服务端最后更新时间
+
+从未保存过时 exists=false、schema_version=0、revision="0"、data_json=null。
+
+
+5.8 完整上传玩家云存档
+
+请求：PUT /api/game/user-data
+请求头：Authorization: Bearer <token>
+         Content-Type: application/json
+请求体：
+    {
+      "base_revision": "12",
+      "schema_version": 3,
+      "request_id": "1cbf9130-ef1e-4dd6-8422-e5f55d0f93ca",
+      "data_json": {
+        "progress": {},
+        "coins": 150,
+        "sign_in": {},
+        "equipment": []
+      }
+    }
+
+Unity 业务入口：AdeSDK.Instance.SaveJczwUserData(...)
+首次上传 base_revision 固定为 "0"；PUT 是完整替换，不是字段合并。
+
+成功 data：
+    schema_version  本次保存的结构版本
+    revision        保存后的新版本，必须覆盖本地旧版本
+    content_hash    服务端规范化 JSON 的 SHA-256
+    data_size       规范化后的 UTF-8 字节数
+    updated_at      服务端更新时间
+
+错误分支：
+    USER_DATA_REVISION_CONFLICT    重新 GET 后由游戏处理冲突
+    USER_DATA_REQUEST_ID_CONFLICT  停止重试并核对同一 ID 的请求内容
+    USER_DATA_TOO_LARGE            缩小完整 JSON，用新 request_id 再保存
+
+
+5.9 抖音生成兑换绑定码
+
+请求：POST /api/game/douyin/bind-code
+请求头：Authorization: Bearer <token>
+         Content-Type: application/json
+请求体：
+    {
+      "platform": "DOUYIN",
+      "project_id": 1,
+      "user_id": 20001
+    }
+
+成功 data：exchange_code（8 位）、status（通常为 0）、expire_at（绑定码过期时间）、
+           url_link（完整 HTTPS Link V2）、url_link_verified、jump_available、url_link_expire_at。
+Unity 业务入口：AdeSDK.Instance.CreateJczwDouyinBindCode(...)
+仅支持 Ade_TT；显式未核验/不可用的链接禁止复制。旧响应未提供链接有效期时使用绑定码有效期；不要固定写死 600 秒。
+
+
+六、错误处理和状态
+----------------------------------------
+登录失败：
+    调用 OnLogin 重试；检查当前平台宏和平台开发者工具登录配置。
+
+HTTP 401：
+    SDK 清理当前平台会话，重新获取平台 code 并自动重试一次。
+
+网络错误、超时、HTTP 5xx：
+    成就领取状态为 RetryableError，Pending 会保留；恢复后按 2.4 重试同一 TaskID。
+    云存档保存结果未知时，业务必须按 2.5 使用原请求全部参数重试。
+
+USER_DATA_REVISION_CONFLICT：
+    重新 GET 最新云存档，由游戏决定采用云端、采用本地或合并后再创建新保存请求。
+
+USER_DATA_REQUEST_ID_CONFLICT：
+    同一 request_id 被用于不同内容，停止自动重试并核对调用方状态。
+
+USER_DATA_TOO_LARGE：
+    缩小完整 JSON 后生成新的 request_id 再次保存。
+
+TASK_NOT_AVAILABLE 或 TASK_NOT_FOUND：
+    状态为 TaskUnavailable，重新获取可领取任务列表。
+
+IDEMPOTENCY_CONFLICT、参数错误、响应契约错误：
+    状态为 BlockingError，停止自动重试，检查 TaskID、client_event_id、项目和服务端配置。
+
+JczwLoginState：
+    Idle、RequestingPlatformCode、ExchangingCode、ValidatingSession、Ready、
+    FailedRetryable、FailedBlocking
+
+JczwAchievementClaimState：
+    Idle、Claiming、Rewarded、TaskUnavailable、RetryableError、BlockingError
+
+JczwAchievementClaimError：
+    state            当前领取状态
+    message          错误摘要
+    is_retryable     是否可以重试
+    requires_relogin 是否需要重新平台登录
+
+
+七、代码位置索引
+----------------------------------------
+业务门面：
+    Assets/Ade_Framework/Runtime/SDK/AdeSDK.cs
+
+配置和路径：
+    Assets/Ade_Framework/Runtime/Jczw/JczwClientConfig.cs
+
+HTTP 客户端：
+    Assets/Ade_Framework/Runtime/Jczw/JczwApiClient.cs
+
+登录和会话：
+    Assets/Ade_Framework/Runtime/Jczw/JczwAuthManager.cs
+    Assets/Ade_Framework/Runtime/Jczw/JczwSessionStore.cs
+    Assets/Ade_Framework/Runtime/Jczw/JczwModels.cs
+
+玩家云存档：
+    Assets/Ade_Framework/Runtime/Jczw/JczwApiClient.cs
+    Assets/Ade_Framework/Runtime/Jczw/JczwModels.cs
+    Assets/Ade_Framework/Documentation/Jczw/项目用户云存档客户端接口说明.md
+
+成就数据和领取：
+    Assets/Ade_Framework/Runtime/Jczw/JczwGameEventContracts.cs
+    Assets/Ade_Framework/Runtime/Jczw/JczwGameEventRewardManager.cs
+    Assets/Ade_Framework/Runtime/Jczw/JczwGameEventStore.cs
+    Assets/Ade_Framework/Runtime/Jczw/JczwDirectGameEventReporter.cs
+
+平台礼品券领取：
+    Assets/Ade_Framework/Runtime/Jczw/JczwClaimManager.cs
+    Assets/Ade_Framework/Runtime/Jczw/JczwClaimUiAssets.cs
+    Assets/Ade_Framework/Runtime/Features/积分兑换/IntegralGuideUI.cs
+    Assets/Ade_Framework/Runtime/Jczw/JczwWechatMiniProgramBridge.cs
+
+接口路径常量：
+    JczwApiConstants.HealthPath
+    JczwApiConstants.PlatformLoginPath
+    JczwApiConstants.UserMePath
+    JczwApiConstants.CouponBalancePath
+    JczwApiConstants.UserDataPath
+    JczwApiConstants.AchievementEventsQueryPath
+    JczwApiConstants.AchievementEventsClaimPath
+    JczwApiConstants.DouyinBindCodePath
+
+
+八、安全检查清单
+----------------------------------------
+[] 不打印 WX.Login/TT.Login code 和 token。
+[] 不把 token、绑定码、完整响应写入 PlayerPrefs、日志或埋点。
+[] 不在领取请求中提交奖励数量、任务类型、完成进度和时间戳。
+[] 游戏非券奖励以成功响应 result.Event 为准，并做好本地幂等。
+[] IsReceived=true 时显示“已领取”并禁止发起领取请求。
+[] 领取按钮在 IsJczwAchievementClaiming=true 时禁用。
+[] 网络错误复用原 TaskID/client_event_id；不要创建第二个领取请求。
+[] 401、网络错误和任务不可领取按第六节处理。
+[] 不需要继续重试时才调用 DiscardPendingJczwAchievementTask。
+[] 不把完整云存档 data_json 写入日志或埋点。
+[] 云存档成功后保存新 revision；首次保存使用 "0"。
+[] 云存档网络重试复用原 request_id、base_revision、schema_version 和 data_json。
+[] 云存档 409 后先重新 GET，不直接修改 base_revision 强制覆盖。
+[] 礼品券、订单和库存不放入客户端可整体覆盖的云存档。

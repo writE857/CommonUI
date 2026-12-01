@@ -1,0 +1,56 @@
+# 默认：按内容自动判断文本/二进制，文本统一 LF，避免 Windows/macOS 来回改行尾。
+* text=auto eol=lf
+
+# ---------------------------------------------------------------- 源码
+*.cs       text diff=csharp
+*.shader   text
+*.compute  text
+*.hlsl     text
+*.cginc    text
+*.json     text
+*.md       text
+*.txt      text
+*.asmdef   text
+*.gitignore text
+*.gitattributes text
+
+# Unity 的 YAML 资产：保持文本，但别让 git 去做行尾转换（fileID 对齐很敏感）。
+*.unity      text eol=lf
+*.prefab     text eol=lf
+*.asset      text eol=lf
+*.mat        text eol=lf
+*.controller text eol=lf
+*.anim       text eol=lf
+*.meta       text eol=lf
+*.asmdef     text eol=lf
+
+# ---------------------------------------------------------------- 二进制资源
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.tga    binary
+*.psd    binary
+*.tif    binary
+*.exr    binary
+*.fbx    binary
+*.obj    binary
+*.blend  binary
+*.wav    binary
+*.mp3    binary
+*.ogg    binary
+*.ttf    binary
+*.otf    binary
+*.dll    binary
+*.so     binary
+*.a      binary
+*.bundle binary
+*.unity3d binary
+*.zip    binary
+*.7z     binary
+
+# ---------------------------------------------------------------- GitHub 语言统计
+# 别让 Unity 的 YAML 把仓库语言统计算成「YAML 项目」。
+*.unity   linguist-language=YAML linguist-detectable=false
+*.prefab  linguist-language=YAML linguist-detectable=false
+*.asset   linguist-language=YAML linguist-detectable=false
+*.meta    linguist-detectable=false

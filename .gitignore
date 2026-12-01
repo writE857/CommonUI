@@ -1,0 +1,57 @@
+# ---------------------------------------------------------------- Unity 生成物
+# 这些目录/文件每次打开工程都会被重新生成，提交进仓库只会让 clone 变得又大又慢。
+
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# 自动生成的解决方案与工程文件（Unity 会按 GUID 重新生成）
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+.vs/
+.idea/
+
+# 崩溃日志与构建日志
+sysinfo.txt
+crashlytics-build.properties
+*.stackdump
+/build*.log
+/validate*.log
+
+# 打包产物
+*.apk
+*.aab
+*.unitypackage
+*.app
+
+# Asset Store 下载缓存（体积大且可重新下载）
+/[Aa]ssets/[Aa]ssetStoreTools*
+/[Aa]ssets/[Pp]lugins/[Ee]ditor/JetBrains*
+
+# ---------------------------------------------------------------- 本工程专用
+# GUI Pro - CasualGame（Layer Lab，Asset Store 插件）：264MB，全工程 0 处引用，
+# 属于第三方商业资源，不再随仓库分发。需要美术源文件请自行从 Asset Store 导入。
+/[Aa]ssets/Layer Lab/
+/[Aa]ssets/Layer Lab.meta
+
+# macOS / Windows 杂项
+.DS_Store
+Thumbs.db
+desktop.ini

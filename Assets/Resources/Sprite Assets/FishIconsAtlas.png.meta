@@ -1,0 +1,1007 @@
+fileFormatVersion: 2
+guid: f1ac906f04291a4498e94eb7333be9d7
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 0
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 3
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: 29
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 1
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: FishIconsAtlas_0
+      rect:
+        serializedVersion: 2
+        x: 9
+        y: 1459
+        width: 282
+        height: 83
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: abad3136ef154634cae179641e6224be
+      internalID: -205697007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_1
+      rect:
+        serializedVersion: 2
+        x: 309
+        y: 1452
+        width: 282
+        height: 97
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2a84a4794e33de946a91cbef3a3ffb9e
+      internalID: 2129210307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_2
+      rect:
+        serializedVersion: 2
+        x: 690
+        y: 1413
+        width: 120
+        height: 174
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dae184c1e7e60ac40b0dcee8e6e40038
+      internalID: -111342511
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_3
+      rect:
+        serializedVersion: 2
+        x: 909
+        y: 1461
+        width: 282
+        height: 73
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c0c1d096c00c3c44b8e118e128a2e690
+      internalID: 1665570845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_4
+      rect:
+        serializedVersion: 2
+        x: 1231
+        y: 1413
+        width: 238
+        height: 174
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85525858e28ddc44ea69455607adec14
+      internalID: 1607049792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_5
+      rect:
+        serializedVersion: 2
+        x: 9
+        y: 1214
+        width: 282
+        height: 172
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f4abb65cde886c546b33dbc129ab1920
+      internalID: -1410179022
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_6
+      rect:
+        serializedVersion: 2
+        x: 309
+        y: 1255
+        width: 282
+        height: 90
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d73d7c5247444040974dfb54f8981ca
+      internalID: 215141682
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_7
+      rect:
+        serializedVersion: 2
+        x: 663
+        y: 1213
+        width: 173
+        height: 174
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9cdf726ce6b429e41a71addf4478f66c
+      internalID: -486275486
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_8
+      rect:
+        serializedVersion: 2
+        x: 971
+        y: 1213
+        width: 157
+        height: 174
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b196c0f6729af624f8b3967d72575ff9
+      internalID: -1196603764
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_9
+      rect:
+        serializedVersion: 2
+        x: 1313
+        y: 1213
+        width: 73
+        height: 174
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0be369902e362046bc416b8177ed861
+      internalID: -1309637779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_10
+      rect:
+        serializedVersion: 2
+        x: 117
+        y: 1013
+        width: 65
+        height: 174
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 94b004e34b21cd04c81b71a3eecdddde
+      internalID: 2130129891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_11
+      rect:
+        serializedVersion: 2
+        x: 365
+        y: 1013
+        width: 169
+        height: 174
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 79ccb2e921b847542a61d36eaf6c943c
+      internalID: 304011617
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_12
+      rect:
+        serializedVersion: 2
+        x: 609
+        y: 1030
+        width: 282
+        height: 141
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f9dfe2b866da834788879f38c86710f
+      internalID: -1241012280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_13
+      rect:
+        serializedVersion: 2
+        x: 909
+        y: 1045
+        width: 282
+        height: 110
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 040ab5e74a43e8344ae84614c540eb1d
+      internalID: 1945600044
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_14
+      rect:
+        serializedVersion: 2
+        x: 1263
+        y: 1013
+        width: 173
+        height: 174
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0804685576a8c7a4291125119d37b771
+      internalID: -133853492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_15
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 813
+        width: 223
+        height: 174
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6093de9d017a7cd4596a017ec6c1fede
+      internalID: -1896416037
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_16
+      rect:
+        serializedVersion: 2
+        x: 309
+        y: 836
+        width: 282
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 25dfa47fd35295d4988ee47ebb71471d
+      internalID: 1192668929
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_17
+      rect:
+        serializedVersion: 2
+        x: 708
+        y: 813
+        width: 84
+        height: 174
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 19e9bef89f789e54d83aadb96a00a84a
+      internalID: 1789289891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_18
+      rect:
+        serializedVersion: 2
+        x: 909
+        y: 884
+        width: 282
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e6ff8000680d468418d0bd53b4e404d0
+      internalID: 1252284374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_19
+      rect:
+        serializedVersion: 2
+        x: 1259
+        y: 813
+        width: 181
+        height: 174
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2872824970de5524888b1544fe77b163
+      internalID: -1074064814
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_20
+      rect:
+        serializedVersion: 2
+        x: 49
+        y: 613
+        width: 201
+        height: 174
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c5d00ba574ca6a045a7b576e94f9fa1b
+      internalID: 536320523
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_21
+      rect:
+        serializedVersion: 2
+        x: 369
+        y: 613
+        width: 161
+        height: 174
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3ee8158abf4b8d043b888cce62583279
+      internalID: 682453461
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_22
+      rect:
+        serializedVersion: 2
+        x: 609
+        y: 639
+        width: 282
+        height: 123
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 25ff86fa620879846a54fb07da022a0c
+      internalID: 2028912223
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_23
+      rect:
+        serializedVersion: 2
+        x: 909
+        y: 675
+        width: 282
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 05cce5e86911ef648b178df5523a6b47
+      internalID: 773719259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_24
+      rect:
+        serializedVersion: 2
+        x: 1269
+        y: 613
+        width: 161
+        height: 174
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 793e3496f7b2a194da9225235db0f837
+      internalID: -735803008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_25
+      rect:
+        serializedVersion: 2
+        x: 9
+        y: 466
+        width: 282
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e149d26769501f448fdf1153345f533
+      internalID: 451630344
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_26
+      rect:
+        serializedVersion: 2
+        x: 394
+        y: 413
+        width: 112
+        height: 174
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f6569377328f6042a79caea35461365
+      internalID: -1715512852
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_27
+      rect:
+        serializedVersion: 2
+        x: 609
+        y: 456
+        width: 282
+        height: 88
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 30862968d01f14f4aa22cd32b012dc8e
+      internalID: 1785333603
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_28
+      rect:
+        serializedVersion: 2
+        x: 976
+        y: 413
+        width: 147
+        height: 174
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c71f8ed8fd38fb44a88091737bc05046
+      internalID: -915996050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_29
+      rect:
+        serializedVersion: 2
+        x: 1275
+        y: 413
+        width: 149
+        height: 174
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 51fae280e1671474aa8ec5c8b3b2c59d
+      internalID: -477381650
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_30
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 213
+        width: 169
+        height: 174
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b36829d5461e3d4c9a4e5a824607e0e
+      internalID: -1237736754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_31
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 213
+        width: 275
+        height: 174
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3cacd938635606d46bb733b787ad13ea
+      internalID: 1117088215
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_32
+      rect:
+        serializedVersion: 2
+        x: 609
+        y: 219
+        width: 282
+        height: 163
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9819052c2bb2f214194b7dc46433fe33
+      internalID: 904800964
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_33
+      rect:
+        serializedVersion: 2
+        x: 909
+        y: 281
+        width: 282
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0fffe1932fbec1541aaf61cc0a7d8b47
+      internalID: 1536794399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_34
+      rect:
+        serializedVersion: 2
+        x: 1287
+        y: 213
+        width: 125
+        height: 174
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 59bb4083fd1ded64e982794c70fa9f3d
+      internalID: -521662769
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_35
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 13
+        width: 203
+        height: 174
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 716def8137dfe0e4e96659ab52c8606a
+      internalID: -1119132149
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_36
+      rect:
+        serializedVersion: 2
+        x: 422
+        y: 13
+        width: 56
+        height: 174
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: df2b7e87c70b6bb46b495f124b6edfd6
+      internalID: -726536481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_37
+      rect:
+        serializedVersion: 2
+        x: 609
+        y: 38
+        width: 282
+        height: 125
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 63fa1ec543e3b8a4695a1b6099a35031
+      internalID: -204931555
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_38
+      rect:
+        serializedVersion: 2
+        x: 963
+        y: 13
+        width: 174
+        height: 174
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d71edec0496d65428db635b474111fd
+      internalID: 1726770109
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FishIconsAtlas_39
+      rect:
+        serializedVersion: 2
+        x: 1264
+        y: 13
+        width: 172
+        height: 174
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5f4fda5491ca89458184e26a8a383b2
+      internalID: -1700491764
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID: 5de37c26f1ab03245b9dd9d8d617f72b
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      FishIconsAtlas_0: -205697007
+      FishIconsAtlas_1: 2129210307
+      FishIconsAtlas_10: 2130129891
+      FishIconsAtlas_11: 304011617
+      FishIconsAtlas_12: -1241012280
+      FishIconsAtlas_13: 1945600044
+      FishIconsAtlas_14: -133853492
+      FishIconsAtlas_15: -1896416037
+      FishIconsAtlas_16: 1192668929
+      FishIconsAtlas_17: 1789289891
+      FishIconsAtlas_18: 1252284374
+      FishIconsAtlas_19: -1074064814
+      FishIconsAtlas_2: -111342511
+      FishIconsAtlas_20: 536320523
+      FishIconsAtlas_21: 682453461
+      FishIconsAtlas_22: 2028912223
+      FishIconsAtlas_23: 773719259
+      FishIconsAtlas_24: -735803008
+      FishIconsAtlas_25: 451630344
+      FishIconsAtlas_26: -1715512852
+      FishIconsAtlas_27: 1785333603
+      FishIconsAtlas_28: -915996050
+      FishIconsAtlas_29: -477381650
+      FishIconsAtlas_3: 1665570845
+      FishIconsAtlas_30: -1237736754
+      FishIconsAtlas_31: 1117088215
+      FishIconsAtlas_32: 904800964
+      FishIconsAtlas_33: 1536794399
+      FishIconsAtlas_34: -521662769
+      FishIconsAtlas_35: -1119132149
+      FishIconsAtlas_36: -726536481
+      FishIconsAtlas_37: -204931555
+      FishIconsAtlas_38: 1726770109
+      FishIconsAtlas_39: -1700491764
+      FishIconsAtlas_4: 1607049792
+      FishIconsAtlas_5: -1410179022
+      FishIconsAtlas_6: 215141682
+      FishIconsAtlas_7: -486275486
+      FishIconsAtlas_8: -1196603764
+      FishIconsAtlas_9: -1309637779
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
