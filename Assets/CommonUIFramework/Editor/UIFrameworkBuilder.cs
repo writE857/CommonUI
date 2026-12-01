@@ -157,6 +157,14 @@ namespace CommonUIFramework.Editor
             SetObjectField(window, "ticketLabel", FindChild<Text>(ticket, "Value"));
             SetObjectField(window, "coinLabel", FindChild<Text>(coin, "Value"));
 
+            // 资源到账动画的落点与飞行图标
+            SetObjectField(window, "staminaPill", (RectTransform)stamina.transform);
+            SetObjectField(window, "ticketPill", (RectTransform)ticket.transform);
+            SetObjectField(window, "coinPill", (RectTransform)coin.transform);
+            SetObjectField(window, "staminaIcon", FindChild<Image>(stamina, "Icon"));
+            SetObjectField(window, "ticketIcon", FindChild<Image>(ticket, "Icon"));
+            SetObjectField(window, "coinIcon", FindChild<Image>(coin, "Icon"));
+
             prefabs[root.name] = SavePrefab(root, PrefabDir + "/HudWindow.prefab");
         }
 
@@ -182,6 +190,12 @@ namespace CommonUIFramework.Editor
             AddText(plus, "+", 46, TextGreen, TextAnchor.MiddleCenter, FontStyle.Bold, true);
 
             BindClick(pill, target, method);
+
+            // 资源飞入落点时鼓一下；平时不呼吸，只在指定时刻 Punch()。
+            UIPunchScale punch = pill.AddComponent<UIPunchScale>();
+            SetBoolField(punch, "playOnEnable", false);
+            SetBoolField(punch, "loop", false);
+
             return pill;
         }
 

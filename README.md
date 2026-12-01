@@ -38,7 +38,7 @@ Assets/
 │   │   ├── Components/         UIButtonBinding / UIToggleBinding / UISafeArea /
 │   │   │                       UIListView / UIListItem / UIPunchScale /
 │   │   │                       UISpriteAnimation / MiniGameNavBarGuide /
-│   │   │                       MiniGameDebugOverlay（运行时遮挡区叠加层）
+│   │   │                       MiniGameDebugOverlay（运行时遮挡区叠加层）/ UIRewardFly
 │   │   ├── Resources/          UIWindowCatalog.asset（运行时 Resources.Load 得到）
 │   │   └── Samples/            Scripts（示例窗口控制器）/ Prefabs（一窗一预制体）/ Scenes
 │   └── Editor/                 UIFrameworkBuilder（一键重建）/ UIFrameworkValidator（离线自检）
@@ -85,6 +85,20 @@ public sealed class SettingsWindow : UIWindow
 
 `UIWindow` 暴露 `openDuration / closeDuration / openFromScale / closeToScale /
 openFromAlpha / ease` 六个字段，每个窗口单独调，不用改代码。缓动曲线见 `UIEase.cs`。
+
+**资源获取动画是自动的**，业务方只管加数值：
+
+```csharp
+DemoState.AddCoins(50, sourceRect);   // 第二个参数是「从哪飞出来」，可省略
+```
+
+顶栏 `HudWindow` 收到 `DemoState.Gained` 后自己完成三件事：
+
+1. 图标从来源节点爆开，沿贝塞尔飞进对应格子（`UIRewardFly`，独立 25000 排序 Canvas）
+2. 落点格子鼓一下（`UIPunchScale.Punch`）
+3. 数字从旧值滚到新值（EaseOutCubic，0.35s，`rollDuration` 可调）
+
+体力满了加不上去时不会播动画（`Gained` 只在**实际增量 > 0** 时触发），扣资源也不会播。
 
 ### 5. 抖音小游戏适配
 

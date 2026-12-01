@@ -237,8 +237,8 @@ namespace CommonUI.Samples
                 return;
             }
 
-            if (taskRewardCoins > 0) DemoState.AddCoins(taskRewardCoins);
-            if (taskRewardTickets > 0) DemoState.AddTickets(taskRewardTickets);
+            if (taskRewardCoins > 0) DemoState.AddCoins(taskRewardCoins, taskDrawer);
+            if (taskRewardTickets > 0) DemoState.AddTickets(taskRewardTickets, taskDrawer);
 
             _taskDone = 0;
             RefreshTaskBar();

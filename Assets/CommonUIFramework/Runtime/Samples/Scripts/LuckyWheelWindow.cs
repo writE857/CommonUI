@@ -182,13 +182,13 @@ namespace CommonUI.Samples
             switch (prize.type)
             {
                 case WheelPrizeType.Ticket:
-                    DemoState.AddTickets(prize.amount);
+                    DemoState.AddTickets(prize.amount, disc);
                     break;
                 case WheelPrizeType.Stamina:
-                    DemoState.AddStamina(prize.amount);
+                    DemoState.AddStamina(prize.amount, disc);
                     break;
                 default:
-                    DemoState.AddCoins(prize.amount);
+                    DemoState.AddCoins(prize.amount, disc);
                     break;
             }
 

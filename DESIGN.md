@@ -152,3 +152,24 @@ Assets/Prefabs/UI/Parts/*.prefab     按钮 onClick 持久绑定到控制器方�
 - 严格复刻层：打开 `Demo.unity` 点 Play。顶栏设置/体力/兑换票/金币、主界面开始按钮、右侧排行/任务/图鉴、任务浮条抽屉、
   弹窗主次按钮与三个开关、结算页复活/双倍、图鉴格子领取——全部应有反应。
 - 绑定自检：预制体持久监听共 64 条（55 按钮 + 9 开关），全部能解析到控制器方法。
+
+## 8. 资源获取动画
+
+数值变化和动画是分开的两层，业务代码只碰第一层：
+
+```
+业务：DemoState.AddCoins(50, source)      ← 只管加数值 + 传来源节点（可空）
+  ↓  实际增量 > 0 时触发 DemoState.Gained(kind, delta, source)
+顶栏：HudWindow.HandleGained
+  ├─ UIRewardFly.Play(icon, source, pill, count, onArrive)   爆开 + 贝塞尔飞行
+  └─ onArrive → UIPunchScale.Punch()                          格子鼓一下
+DemoState.Changed → HudWindow.RefreshValues(true)             数字滚动到新值
+```
+
+约定：
+
+- **只有真正的增加才播**：体力满了 `AddStamina` 不会产生增量，`Gained` 不触发；`SpendCoins` / `AddTickets(-1)` 这类扣减也不触发。
+- 飞行张数按增量取 `Clamp(delta, 2, 12)` —— +1 张兑换票飞一张太单薄，+50 金币也不会糊满屏。
+- `UIRewardFly` 自建 `sortingOrder = 25000` 的全屏 Canvas：压在 Dialog(20) / Toast(30) / Ade 面板之上，所以在弹窗里领奖也能看见图标飞出去；低于遮挡区叠加层(32000)。
+- 图标对象池复用，播完不销毁；所有飞行图标 `raycastTarget = false`。
+- 来源节点传 `null` 就从屏幕中心飞；换新资源类型只需在 `ResourceKind` 里加一项，并在 `HudWindow.PillOf / IconOf` 补一行。

@@ -151,12 +151,12 @@ namespace CommonUI.Samples
                 switch (_kind)
                 {
                     case KindTicket:
-                        DemoState.AddTickets(DemoState.AdTicket);
+                        DemoState.AddTickets(DemoState.AdTicket, (RectTransform)transform);
                         ShowToast("观看完成，兑换票 +" + DemoState.AdTicket);
                         break;
 
                     case KindCoin:
-                        DemoState.AddCoins(DemoState.AdCoin);
+                        DemoState.AddCoins(DemoState.AdCoin, (RectTransform)transform);
                         ShowToast("观看完成，金币 +" + DemoState.AdCoin);
                         break;
 
@@ -166,7 +166,7 @@ namespace CommonUI.Samples
                             ShowToast("体力已满");
                             return;
                         }
-                        DemoState.AddStamina(DemoState.AdStamina);
+                        DemoState.AddStamina(DemoState.AdStamina, (RectTransform)transform);
                         ShowToast("体力 +" + DemoState.AdStamina);
                         break;
                 }
@@ -191,7 +191,7 @@ namespace CommonUI.Samples
                         return;
                     }
                     DemoState.AddTickets(-1);
-                    DemoState.AddCoins(DemoState.AdCoin);
+                    DemoState.AddCoins(DemoState.AdCoin, (RectTransform)transform);
                     ShowToast("消耗 1 张兑换票，金币 +" + DemoState.AdCoin);
                     break;
 
@@ -200,7 +200,7 @@ namespace CommonUI.Samples
                     RewardCenter.Request(RewardChannel.Share, success =>
                     {
                         if (this == null || !isActiveAndEnabled || !success) return;
-                        DemoState.AddStamina(DemoState.AdStamina);
+                        DemoState.AddStamina(DemoState.AdStamina, (RectTransform)transform);
                         ShowToast("分享成功，体力 +" + DemoState.AdStamina);
                         RefreshNumbers();
                     }, "resource_share");
