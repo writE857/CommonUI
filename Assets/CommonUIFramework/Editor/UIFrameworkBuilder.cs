@@ -89,6 +89,9 @@ namespace CommonUIFramework.Editor
             new WindowSpec { key = "SettingsWindow", layer = UILayer.Dialog, exclusive = false },
             new WindowSpec { key = "ConfirmDialogWindow", layer = UILayer.Dialog, exclusive = false },
             new WindowSpec { key = "ListDialogWindow", layer = UILayer.Dialog, exclusive = false },
+            new WindowSpec { key = "TaskWindow", layer = UILayer.Dialog, exclusive = false },
+            new WindowSpec { key = "RankWindow", layer = UILayer.Dialog, exclusive = false },
+            new WindowSpec { key = "GalleryWindow", layer = UILayer.Dialog, exclusive = false },
             new WindowSpec { key = "LuckyWheelWindow", layer = UILayer.Dialog, exclusive = false },
             new WindowSpec { key = "ResultWindow", layer = UILayer.Dialog, exclusive = false },
             new WindowSpec { key = "ToastWindow", layer = UILayer.Toast, exclusive = false }
@@ -111,6 +114,9 @@ namespace CommonUIFramework.Editor
             BuildSettings(rounded, prefabs);
             BuildConfirm(rounded, prefabs);
             BuildListDialog(rounded, prefabs);
+            BuildTask(rounded, prefabs);
+            BuildRank(rounded, prefabs);
+            BuildGallery(rounded, prefabs);
             BuildLuckyWheel(rounded, prefabs);
             BuildResult(rounded, prefabs);
             BuildToast(rounded, prefabs);
@@ -392,7 +398,7 @@ namespace CommonUIFramework.Editor
             // 标题条
             GameObject header = RectNode("Header", board.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
                 new Vector2(0.5f, 0.5f), new Vector2(820f, 150f), new Vector2(0f, -70f));
-            AddImage(header, Color.white, Art("Popups", "popup_board_header"), Image.Type.Sliced);
+            AddImage(header, HeaderColor, Art("Popups", "popup_board_header"), Image.Type.Sliced);
             GameObject headerLabel = Stretch("Title", header.transform);
             SetObjectField(window, "titleLabel",
                 AddText(headerLabel, "兑换票", 52, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold, true));
@@ -550,7 +556,7 @@ namespace CommonUIFramework.Editor
             AddBackdrop(safe, window, "CloseSelf");
             GameObject board = AddBoard(safe, 900f, 1180f);
 
-            GameObject header = AddHeader(board, "排行榜", window, "CloseSelf");
+            GameObject header = AddHeader(board, "通用列表", window, "CloseSelf");
             SetObjectField(window, "titleText", FindChild<Text>(header, "Title"));
 
             // 列表
@@ -607,6 +613,389 @@ namespace CommonUIFramework.Editor
             SetObjectField(item, "background", image);
             BindClick(row, item, "RaiseClick");
             return row;
+        }
+
+        // ---------------------------------------------------------------- 任务 / 排行 / 图鉴
+        //
+        // 三个窗口共用一套骨架：900×1240 木框板 + 橙色标题条 + 760 版心的滚动区 + 底部一行，
+        // 差别只有「行预制体长什么样」和「列表几列」。滚动区 / 进度条 / 列表装配都抽在下面，
+        // 以后要加「邮件」「活动」这类列表窗，照抄其中一个、换行预制体就行。
+
+        /// <summary>
+        /// 任务窗：今日进度（文字 + 进度条）+ 单列任务列表 + 底部「一键领取」。
+        /// 行高 150、间距 12，一屏放得下 5 行，第 6 行需要滚 —— 正好演示 ScrollRect 的滚动。
+        /// </summary>
+        private static void BuildTask(Sprite rounded, Dictionary<string, GameObject> prefabs)
+        {
+            GameObject root = CreateWindow("TaskWindow", UILayer.Dialog, false);
+            GameObject safe = root.transform.Find("SafeArea").gameObject;
+            TaskWindow window = root.GetComponent<TaskWindow>();
+
+            AddBackdrop(safe, window, "CloseSelf");
+            GameObject board = AddBoard(safe, 900f, 1240f);
+            AddHeader(board, "每日任务", window, "CloseSelf");
+
+            GameObject summary = RectNode("Summary", board.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0.5f, 0.5f), new Vector2(760f, 52f), new Vector2(0f, -200f));
+            SetObjectField(window, "summaryText",
+                AddText(summary, "今日进度  0/0", 28, TextDark, TextAnchor.MiddleCenter, FontStyle.Bold, true));
+
+            Image summaryFill;
+            AddProgressBar(board, "SummaryBar", 760f, 20f, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -232f), rounded, out summaryFill);
+            SetObjectField(window, "summaryFill", summaryFill);
+
+            RectTransform content = AddScrollArea(board, 760f, 760f, -50f);
+            UIListView listView = AddListView(board, content, BuildTaskRow(rounded), 1, 0f, 150f, 12f);
+            SetObjectField(window, "listView", listView);
+
+            GameObject claimAll = AddFooterButton(board, "BtnClaimAll", "一键领取", 0f, -530f,
+                ButtonGreen, ButtonGreenHover);
+            BindClick(claimAll, window, "ClaimAll");
+            SetObjectField(window, "claimAllButton", claimAll.GetComponent<Button>());
+            SetObjectField(window, "claimAllLabel", FindChild<Text>(claimAll, "Label"));
+
+            prefabs[root.name] = SavePrefab(root, PrefabDir + "/TaskWindow.prefab");
+        }
+
+        /// <summary>
+        /// 任务行 760×150，左中右三段：
+        /// 左 = 任务名 / 描述 / 进度条 + 分数，中 = 金币 + 兑换票两行奖励，右 = 领取按钮。
+        /// 整行和领取按钮都绑到 RaiseClick，由窗口决定是领还是提示。
+        /// </summary>
+        private static UIListItem BuildTaskRow(Sprite rounded)
+        {
+            GameObject row = RectNode("TaskRow", null, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0.5f, 1f), new Vector2(760f, 150f), Vector2.zero);
+            Image background = AddImage(row, Color.white, Art("Popups", "popup_row"), Image.Type.Sliced);
+            background.raycastTarget = true;
+            MakeButton(row, background, Color.white, new Color(0.96f, 0.93f, 0.86f, 1f));
+
+            TaskRow item = row.AddComponent<TaskRow>();
+            SetObjectField(item, "background", background);
+
+            GameObject title = RectNode("Title", row.transform, new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(0f, 1f), new Vector2(430f, 44f), new Vector2(26f, -14f));
+            SetObjectField(item, "titleText",
+                AddText(title, "完成 5 局摸鱼", 30, TextDark, TextAnchor.MiddleLeft, FontStyle.Bold, true));
+
+            GameObject desc = RectNode("Desc", row.transform, new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(0f, 1f), new Vector2(430f, 32f), new Vector2(26f, -58f));
+            SetObjectField(item, "descText",
+                AddText(desc, "今天累计开 5 局", 22, TextMuted, TextAnchor.MiddleLeft, FontStyle.Normal, true));
+
+            Image progressFill;
+            AddProgressBar(row, "ProgressBar", 300f, 18f, new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(26f, -100f), rounded, out progressFill);
+            SetObjectField(item, "progressFill", progressFill);
+
+            GameObject progressText = RectNode("ProgressText", row.transform, new Vector2(0f, 1f),
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(110f, 32f), new Vector2(336f, -94f));
+            SetObjectField(item, "progressText",
+                AddText(progressText, "0/5", 22, TextMuted, TextAnchor.MiddleLeft, FontStyle.Bold, true));
+
+            Text coinAmount;
+            GameObject coinGroup = AddRewardGroup(row.transform, "CoinGroup", Art("MainMenu", "coin"), "×100",
+                new Vector2(460f, -44f), out coinAmount);
+            SetObjectField(item, "coinGroup", coinGroup);
+            SetObjectField(item, "coinText", coinAmount);
+
+            Text ticketAmount;
+            GameObject ticketGroup = AddRewardGroup(row.transform, "TicketGroup", Art("MainMenu", "ticket"), "×5",
+                new Vector2(460f, -88f), out ticketAmount);
+            SetObjectField(item, "ticketGroup", ticketGroup);
+            SetObjectField(item, "ticketText", ticketAmount);
+
+            GameObject claim = RectNode("Claim", row.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f),
+                new Vector2(1f, 0.5f), new Vector2(150f, 70f), new Vector2(-22f, 0f));
+            Image claimImage = AddImage(claim, Color.white, rounded, Image.Type.Sliced);
+            Button claimButton = MakeButton(claim, claimImage, new Color(0.85f, 0.44f, 0.19f, 1f),
+                new Color(0.94f, 0.55f, 0.27f, 1f));
+            GameObject claimLabelObject = Stretch("Label", claim.transform);
+            Text claimLabel = AddText(claimLabelObject, "领 取", 30, Color.white, TextAnchor.MiddleCenter,
+                FontStyle.Bold, true);
+            SetObjectField(item, "claimButton", claimButton);
+            SetObjectField(item, "claimLabel", claimLabel);
+            BindClick(claim, item, "RaiseClick");
+
+            BindClick(row, item, "RaiseClick");
+
+            GameObject prefab = SavePrefab(row, PrefabDir + "/TaskRow.prefab");
+            return prefab.GetComponent<TaskRow>();
+        }
+
+        /// <summary>
+        /// 排行榜窗：提示行 + 单列榜单 + 底部常驻「我的排名」。
+        /// 自己那一行不放进滚动区，滚动时始终可见（对标 Rent_Pool 的排行面板）。
+        /// </summary>
+        private static void BuildRank(Sprite rounded, Dictionary<string, GameObject> prefabs)
+        {
+            GameObject root = CreateWindow("RankWindow", UILayer.Dialog, false);
+            GameObject safe = root.transform.Find("SafeArea").gameObject;
+            RankWindow window = root.GetComponent<RankWindow>();
+
+            AddBackdrop(safe, window, "CloseSelf");
+            GameObject board = AddBoard(safe, 900f, 1240f);
+            AddHeader(board, "排行榜", window, "CloseSelf");
+
+            GameObject hint = RectNode("Hint", board.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0.5f, 0.5f), new Vector2(760f, 48f), new Vector2(0f, -196f));
+            AddText(hint, "本期榜单 · 每日 00:00 结算", 24, TextMuted, TextAnchor.MiddleCenter,
+                FontStyle.Normal, true);
+
+            RectTransform content = AddScrollArea(board, 760f, 740f, -40f);
+            UIListView listView = AddListView(board, content, BuildRankRow(rounded), 1, 0f, 118f, 10f);
+            SetObjectField(window, "listView", listView);
+
+            // 分隔线 + 常驻条：和滚动区留出 14+14 的呼吸，看起来才是「列表之外的另一块」
+            AddDivider(board, 760f, -424f, new Color32(206, 186, 152, 255));
+
+            GameObject selfBar = RectNode("SelfBar", board.transform, new Vector2(0.5f, 0.5f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(760f, 140f), new Vector2(0f, -510f));
+            AddImage(selfBar, new Color(1f, 0.95f, 0.82f, 1f), Art("Popups", "popup_row"), Image.Type.Sliced);
+            SetObjectField(window, "selfBar", selfBar);
+
+            GameObject selfRank = RectNode("SelfRank", selfBar.transform, new Vector2(0f, 0.5f),
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(90f, 64f), new Vector2(30f, 0f));
+            SetObjectField(window, "selfRankText",
+                AddText(selfRank, "-", 40, HeaderColor, TextAnchor.MiddleCenter, FontStyle.Bold, true));
+
+            GameObject selfName = RectNode("SelfName", selfBar.transform, new Vector2(0f, 0.5f),
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(320f, 42f), new Vector2(140f, 16f));
+            SetObjectField(window, "selfNameText",
+                AddText(selfName, "我的排名", 30, TextDark, TextAnchor.MiddleLeft, FontStyle.Bold, true));
+
+            GameObject selfCaption = RectNode("SelfCaption", selfBar.transform, new Vector2(0f, 0.5f),
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(320f, 32f), new Vector2(140f, -20f));
+            AddText(selfCaption, "我的排名 · 继续加油", 22, TextMuted, TextAnchor.MiddleLeft,
+                FontStyle.Normal, true);
+
+            GameObject selfScore = RectNode("SelfScore", selfBar.transform, new Vector2(1f, 0.5f),
+                new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(240f, 48f), new Vector2(-28f, 0f));
+            SetObjectField(window, "selfScoreText",
+                AddText(selfScore, "0", 32, HeaderColor, TextAnchor.MiddleRight, FontStyle.Bold, true));
+
+            prefabs[root.name] = SavePrefab(root, PrefabDir + "/RankWindow.prefab");
+        }
+
+        /// <summary>榜单行 760×118：名次 / 头像 / 昵称 / 「我」标签 / 分数。</summary>
+        private static UIListItem BuildRankRow(Sprite rounded)
+        {
+            GameObject row = RectNode("RankRow", null, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0.5f, 1f), new Vector2(760f, 118f), Vector2.zero);
+            Image background = AddImage(row, Color.white, Art("Popups", "popup_row"), Image.Type.Sliced);
+            background.raycastTarget = true;
+            MakeButton(row, background, Color.white, new Color(0.96f, 0.93f, 0.86f, 1f));
+
+            RankRow item = row.AddComponent<RankRow>();
+            SetObjectField(item, "background", background);
+
+            GameObject rank = RectNode("Rank", row.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
+                new Vector2(0f, 0.5f), new Vector2(90f, 56f), new Vector2(28f, 0f));
+            SetObjectField(item, "rankText",
+                AddText(rank, "1", 36, TextDark, TextAnchor.MiddleCenter, FontStyle.Bold, true));
+
+            // 头像先用同一张圆角底 + 色调区分；接真实头像只改 RankRow 里的 avatar.sprite。
+            GameObject avatar = RectNode("Avatar", row.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
+                new Vector2(0f, 0.5f), new Vector2(64f, 64f), new Vector2(126f, 0f));
+            SetObjectField(item, "avatar", AddImage(avatar, Color.white, rounded, Image.Type.Sliced));
+
+            GameObject name = RectNode("Name", row.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
+                new Vector2(0f, 0.5f), new Vector2(290f, 50f), new Vector2(212f, 0f));
+            SetObjectField(item, "nameText",
+                AddText(name, "玩家", 28, TextDark, TextAnchor.MiddleLeft, FontStyle.Bold, true));
+
+            GameObject selfTag = RectNode("SelfTag", row.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f),
+                new Vector2(1f, 0.5f), new Vector2(64f, 38f), new Vector2(-184f, 0f));
+            Image tagImage = AddImage(selfTag, ButtonGreen, rounded, Image.Type.Sliced);
+            GameObject tagLabel = Stretch("Label", selfTag.transform);
+            AddText(tagLabel, "我", 24, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold, true);
+            SetObjectField(item, "selfTag", selfTag);
+
+            GameObject score = RectNode("Score", row.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f),
+                new Vector2(1f, 0.5f), new Vector2(150f, 50f), new Vector2(-26f, 0f));
+            SetObjectField(item, "scoreText",
+                AddText(score, "0", 30, TextDark, TextAnchor.MiddleRight, FontStyle.Bold, true));
+
+            BindClick(row, item, "RaiseClick");
+
+            GameObject prefab = SavePrefab(row, PrefabDir + "/RankRow.prefab");
+            return prefab.GetComponent<RankRow>();
+        }
+
+        /// <summary>
+        /// 图鉴窗：已解锁计数 + 4 列网格。
+        /// 网格就是 UIListView 的 columns &gt; 1 模式：格子 172×210、间距 14，4 列总宽 730，在 760 版心里居中。
+        /// </summary>
+        private static void BuildGallery(Sprite rounded, Dictionary<string, GameObject> prefabs)
+        {
+            GameObject root = CreateWindow("GalleryWindow", UILayer.Dialog, false);
+            GameObject safe = root.transform.Find("SafeArea").gameObject;
+            GalleryWindow window = root.GetComponent<GalleryWindow>();
+
+            AddBackdrop(safe, window, "CloseSelf");
+            GameObject board = AddBoard(safe, 900f, 1240f);
+            AddHeader(board, "图鉴", window, "CloseSelf");
+
+            GameObject summary = RectNode("Summary", board.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0.5f, 0.5f), new Vector2(760f, 52f), new Vector2(0f, -200f));
+            SetObjectField(window, "summaryText",
+                AddText(summary, "已解锁  0/0", 28, TextDark, TextAnchor.MiddleCenter, FontStyle.Bold, true));
+
+            Image summaryFill;
+            AddProgressBar(board, "SummaryBar", 760f, 20f, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -232f), rounded, out summaryFill);
+            SetObjectField(window, "summaryFill", summaryFill);
+
+            RectTransform content = AddScrollArea(board, 760f, 740f, -40f);
+            UIListView listView = AddListView(board, content, BuildGalleryCell(rounded), 4, 172f, 210f, 14f);
+            SetObjectField(window, "listView", listView);
+
+            GameObject footer = RectNode("Footer", board.transform, new Vector2(0.5f, 0.5f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(760f, 44f), new Vector2(0f, -520f));
+            AddText(footer, "集齐全部图鉴可解锁隐藏头像框", 24, TextMuted, TextAnchor.MiddleCenter,
+                FontStyle.Normal, true);
+
+            // 图标表：换皮只改这个数组，数据里只带索引。
+            SetArrayField(window, "icons", new UnityEngine.Object[]
+            {
+                Art("MainMenu", "coin"),
+                Art("MainMenu", "ticket"),
+                Art("MainMenu", "energy"),
+                Art("MainMenu", "gift"),
+                Art("MainMenu", "shop"),
+                Art("MainMenu", "gallery"),
+            });
+
+            prefabs[root.name] = SavePrefab(root, PrefabDir + "/GalleryWindow.prefab");
+        }
+
+        /// <summary>图鉴格子 172×210：底部名字，上面 110×110 图标；未解锁时换成大红「？」并压暗底板。</summary>
+        private static UIListItem BuildGalleryCell(Sprite rounded)
+        {
+            GameObject cell = RectNode("GalleryCell", null, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0.5f, 1f), new Vector2(172f, 210f), Vector2.zero);
+            Image background = AddImage(cell, Color.white, Art("Popups", "popup_row"), Image.Type.Sliced);
+            background.raycastTarget = true;
+            MakeButton(cell, background, Color.white, new Color(0.96f, 0.93f, 0.86f, 1f));
+
+            GalleryCell item = cell.AddComponent<GalleryCell>();
+            SetObjectField(item, "background", background);
+
+            GameObject icon = RectNode("Icon", cell.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0.5f, 1f), new Vector2(110f, 110f), new Vector2(0f, -22f));
+            SetObjectField(item, "icon", AddIcon(icon, Art("MainMenu", "gallery")));
+
+            GameObject question = RectNode("Question", cell.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0.5f, 1f), new Vector2(110f, 110f), new Vector2(0f, -22f));
+            SetObjectField(item, "questionText",
+                AddText(question, "？", 76, new Color(0.55f, 0.51f, 0.46f, 1f), TextAnchor.MiddleCenter,
+                    FontStyle.Bold, true));
+
+            // 预制体里默认显示图标，「？」等绑定数据后再由 GalleryCell 决定开哪个
+            question.SetActive(false);
+
+            GameObject name = RectNode("Name", cell.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(0.5f, 0f), new Vector2(152f, 40f), new Vector2(0f, 18f));
+            SetObjectField(item, "nameText",
+                AddText(name, "？？？", 26, TextDark, TextAnchor.MiddleCenter, FontStyle.Bold, true));
+
+            BindClick(cell, item, "RaiseClick");
+
+            GameObject prefab = SavePrefab(cell, PrefabDir + "/GalleryCell.prefab");
+            return prefab.GetComponent<GalleryCell>();
+        }
+
+        // ---------------------------------------------------------------- 列表窗共用件
+
+        /// <summary>
+        /// 滚动区：Viewport（带 Mask）+ Content + ScrollRect 三件套，挂在板上。
+        /// 返回 Content，窗口只需要把行喂给 UIListView。
+        /// </summary>
+        private static RectTransform AddScrollArea(GameObject board, float width, float height, float y)
+        {
+            GameObject viewport = RectNode("Viewport", board.transform, new Vector2(0.5f, 0.5f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(width, height), new Vector2(0f, y));
+            Image viewportImage = AddImage(viewport, new Color(1f, 1f, 1f, 0.01f));
+            viewportImage.raycastTarget = true;
+            Mask mask = viewport.AddComponent<Mask>();
+            mask.showMaskGraphic = false;
+
+            GameObject content = RectNode("Content", viewport.transform, new Vector2(0f, 1f), new Vector2(1f, 1f),
+                new Vector2(0.5f, 1f), new Vector2(0f, height), Vector2.zero);
+
+            ScrollRect scroll = board.AddComponent<ScrollRect>();
+            scroll.viewport = (RectTransform)viewport.transform;
+            scroll.content = (RectTransform)content.transform;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 30f;
+
+            return (RectTransform)content.transform;
+        }
+
+        /// <summary>给板上装一个数据驱动列表：行预制体 + 列数 + 行高 / 间距，全部来自预制体 Inspector。</summary>
+        private static UIListView AddListView(GameObject host, RectTransform content, UIListItem template,
+            int columns, float itemWidth, float itemHeight, float spacing)
+        {
+            UIListView listView = host.AddComponent<UIListView>();
+            SetObjectField(listView, "content", content);
+            SetObjectField(listView, "itemPrefab", template);
+            SetIntField(listView, "columns", columns);
+            SetFloatField(listView, "itemWidth", itemWidth);
+            SetFloatField(listView, "itemHeight", itemHeight);
+            SetFloatField(listView, "spacing", spacing);
+            return listView;
+        }
+
+        /// <summary>
+        /// 细进度条：米黄底 + 绿色填充，填充量由窗口脚本按数据设 fillAmount。
+        /// position 按 pivot 定位 —— 默认左上角对齐（pivot 0,1 时 position 就是左上角坐标）。
+        /// </summary>
+        private static GameObject AddProgressBar(GameObject parent, string name, float width, float height,
+            Vector2 anchor, Vector2 pivot, Vector2 position, Sprite rounded, out Image fill)
+        {
+            GameObject bar = RectNode(name, parent.transform, anchor, anchor, pivot,
+                new Vector2(width, height), position);
+            AddImage(bar, new Color32(222, 206, 176, 255), rounded, Image.Type.Sliced);
+
+            GameObject fillObject = Stretch("Fill", bar.transform);
+            RectTransform fillRect = (RectTransform)fillObject.transform;
+            // 内衬 3px，圆角才不会被底板吃掉
+            fillRect.offsetMin = new Vector2(3f, 3f);
+            fillRect.offsetMax = new Vector2(-3f, -3f);
+
+            fill = AddImage(fillObject, ButtonGreen, rounded, Image.Type.Filled);
+            fill.fillMethod = Image.FillMethod.Horizontal;
+            fill.fillOrigin = (int)Image.OriginHorizontal.Left;
+            fill.fillAmount = 0f;
+            return bar;
+        }
+
+        private static void AddDivider(GameObject parent, float width, float y, Color color)
+        {
+            GameObject line = RectNode("Divider", parent.transform, new Vector2(0.5f, 0.5f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(width, 2f), new Vector2(0f, y));
+            AddImage(line, color);
+        }
+
+        /// <summary>奖励小格：图标 + 数量，横排；任务行里金币 / 兑换票各一行。</summary>
+        private static GameObject AddRewardGroup(Transform parent, string name, Sprite icon, string amount,
+            Vector2 position, out Text amountText)
+        {
+            GameObject group = RectNode(name, parent, new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(0f, 1f), new Vector2(118f, 34f), position);
+
+            GameObject iconObject = RectNode("Icon", group.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
+                new Vector2(0f, 0.5f), new Vector2(26f, 30f), Vector2.zero);
+            AddIcon(iconObject, icon);
+
+            GameObject amountObject = RectNode("Amount", group.transform, new Vector2(0f, 0.5f),
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(86f, 32f), new Vector2(32f, 0f));
+            amountText = AddText(amountObject, amount, 24, TextDark, TextAnchor.MiddleLeft, FontStyle.Bold, true);
+
+            return group;
         }
 
         private static void BuildResult(Sprite rounded, Dictionary<string, GameObject> prefabs)
@@ -667,7 +1056,8 @@ namespace CommonUIFramework.Editor
         {
             GameObject header = RectNode("Header", board.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
                 new Vector2(0.5f, 0.5f), new Vector2(720f, 140f), new Vector2(0f, -64f));
-            AddImage(header, Color.white, Art("Popups", "popup_board_header"), Image.Type.Sliced);
+            // popup_board_header 本身是米白描金边的横幅，乘上标题橙才是「橙标题条」，白字才看得清。
+            AddImage(header, HeaderColor, Art("Popups", "popup_board_header"), Image.Type.Sliced);
 
             GameObject label = Stretch("Title", header.transform);
             AddText(label, text, 48, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold, true);
@@ -757,6 +1147,9 @@ namespace CommonUIFramework.Editor
                 case "SettingsWindow": window = root.AddComponent<SettingsWindow>(); break;
                 case "ConfirmDialogWindow": window = root.AddComponent<ConfirmDialogWindow>(); break;
                 case "ListDialogWindow": window = root.AddComponent<ListDialogWindow>(); break;
+                case "TaskWindow": window = root.AddComponent<TaskWindow>(); break;
+                case "RankWindow": window = root.AddComponent<RankWindow>(); break;
+                case "GalleryWindow": window = root.AddComponent<GalleryWindow>(); break;
                 case "LuckyWheelWindow": window = root.AddComponent<LuckyWheelWindow>(); break;
                 case "ResultWindow": window = root.AddComponent<ResultWindow>(); break;
                 case "ToastWindow": window = root.AddComponent<ToastWindow>(); break;

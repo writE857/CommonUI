@@ -185,20 +185,22 @@ namespace CommonUI.Samples
         }
 
         // ------------------------------------------------------------ 右侧功能入口
+        // 排行 / 任务 / 图鉴各自一个窗口一个预制体：排版、行脚本、数据源都独立，
+        // 改其中一个不会牵动另外两个，也不需要它们在同一个弹窗里按 payload 分支。
 
         public void OpenRank()
         {
-            UIManager.Instance.Open("ListDialogWindow", "rank");
+            UIManager.Instance.Open("RankWindow");
         }
 
         public void OpenTask()
         {
-            UIManager.Instance.Open("ListDialogWindow", "task");
+            UIManager.Instance.Open("TaskWindow");
         }
 
         public void OpenGallery()
         {
-            UIManager.Instance.Open("ListDialogWindow", "gallery");
+            UIManager.Instance.Open("GalleryWindow");
         }
 
         // ------------------------------------------------------------ 任务抽屉
@@ -220,7 +222,7 @@ namespace CommonUI.Samples
                 return;
             }
 
-            UIManager.Instance.Open("ListDialogWindow", "task");
+            UIManager.Instance.Open("TaskWindow");
         }
 
         public void CloseSelf()

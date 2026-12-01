@@ -4,8 +4,9 @@ using UnityEngine.UI;
 namespace CommonUI.Samples
 {
     /// <summary>
-    /// 列表弹窗（Dialog 层）：排行榜 / 每日任务 / 图鉴 三个入口共用一个预制体，
-    /// 打开时按 payload 切换标题与数据，行内容由数据驱动。
+    /// 通用列表弹窗（Dialog 层）：框架自带的「最简列表」样例 —— 一个预制体 + 一种行，
+    /// 按 payload 换标题和数据，适合行内容很简单的场景（规则说明、分类列表等）。
+    /// 结构复杂的列表（任务 / 排行 / 图鉴）各自一个窗口，见 TaskWindow / RankWindow / GalleryWindow。
     /// </summary>
     public sealed class ListDialogWindow : UIWindow
     {

@@ -122,10 +122,34 @@ DemoState.AddCoins(50, sourceRect);   // 第二个参数是「从哪飞出来」
 | `MainMenuWindow` | 主界面：标题 + 右上**任务抽屉**（可滑动收起）+ 左列运营入口 + 右列排行/任务/图鉴 + 底部开始 |
 | `LuckyWheelWindow` | 幸运转盘：8 扇区权重、每天 5 次免费 + 3 次金币转、4 圈缓出减速、文字反向保持正立 |
 | `ResourceDialogWindow` | 体力补充 / 兑换票 / 获取金币三种形态共用一个预制体 |
-| `SettingsWindow` / `ConfirmDialogWindow` / `ListDialogWindow` / `ResultWindow` / `ToastWindow` | 设置、确认、列表、结算、Toast |
+| `TaskWindow` | 任务：今日进度条 + 单列任务行（描述 / 进度 / 双奖励 / 领取）+ 底部「一键领取」 |
+| `RankWindow` | 排行榜：单列榜单（名次配色 / 头像 / 昵称 / 分数）+ 底部常驻「我的排名」条 |
+| `GalleryWindow` | 图鉴：解锁进度 + **4 列网格**（解锁显示图标，未解锁显示「？」并压灰） |
+| `SettingsWindow` / `ConfirmDialogWindow` / `ListDialogWindow` / `ResultWindow` / `ToastWindow` | 设置、确认、通用列表、结算、Toast |
 
 左列四个运营入口挂的是 Ade 原版脚本（`ShareBut` / `IntegralGuideBut` / `FeedBut` / `SidebarBut`），
 **不再叠框架侧的持久绑定**，否则一次点击会触发两遍。
+
+### 列表类窗口怎么复用
+
+任务 / 排行 / 图鉴是**三个独立窗口**，不是同一个弹窗按 payload 分支 —— 排版、行脚本、数据源各自独立，
+改一个不会牵动另外两个。三者共用同一套骨架和同一套列表组件：
+
+| 部件 | 位置 | 作用 |
+| --- | --- | --- |
+| `UIListView` | `Runtime/Components` | 数据驱动列表。`columns = 1` 竖排、`columns > 1` 网格；`itemWidth / itemHeight / spacing` 全在 Inspector |
+| `UIListItem` | `Runtime/Components` | 行基类，`OnBind(data, index)` 里刷自己的控件，按钮绑 `RaiseClick()` |
+| `TaskRow` / `RankRow` / `GalleryCell` | `Samples/Scripts` | 三种行预制体，各自只关心自己怎么显示 |
+| `SampleData` | `Samples/Scripts` | 示例数据源（`FillTasks / FillRanks / FillGallery`），真实项目换这里即可 |
+
+新增一个列表窗的步骤：
+
+1. 写 `MyWindow : UIWindow`，拿着 `listView`，在 `OnOpen` 里 `listView.SetItems(数据)` 并订阅 `listView.ItemClicked`。
+2. 写 `MyRow : UIListItem`，在 `OnBind` 里填控件；按钮在预制体上绑 `RaiseClick`。
+3. `UIFrameworkBuilder` 里复制 `BuildTask`，换成自己的行预制体，加进 `Specs` 和 `CreateWindow` 的 `switch`。
+
+三个窗口的排版参数（板 900×1240、版心 760、行高 150/118、格子 172×210 四列、间距 12/10/14）
+都集中在 `UIFrameworkBuilder` 的同一个小节里，改一处重新执行菜单就能看到效果。
 
 ---
 
@@ -138,8 +162,9 @@ DemoState.AddCoins(50, sourceRect);   // 第二个参数是「从哪飞出来」
 | `Tools/Common UI/Validate Framework Assets` | 离线校验预制体引用完整性（缺脚本 / 缺图 / 悬空引用） |
 | `Tools/Common UI/Bind RentPool Window Controllers` | 把严格复刻层预制体的按钮/开关重新绑到窗口控制器（幂等） |
 
-> `Rebuild Framework Assets` 会给预制体重新分配内部 fileID。同一结构下 fileID 是确定性的，
-> 所以重复执行不会打断场景里的 PrefabInstance override。
+> `Rebuild Framework Assets` 会重建 `SceneUI` 下的两个烘焙窗口（`HudWindow` / `MainMenuWindow`），
+> 场景里其它节点（相机、`EventSystem` 以及你自己加的东西）一律保留。
+> 代价是：**直接在场景里对这两个烘焙实例做的临时改动会被下次重建覆盖** —— 要长期生效请改预制体本身。
 
 ---
 

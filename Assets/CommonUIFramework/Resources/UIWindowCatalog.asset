@@ -37,6 +37,18 @@ MonoBehaviour:
     prefab: {fileID: 963934712794126399, guid: 866b689c693a05846a33aea3d021c8ae, type: 3}
     layer: 20
     exclusive: 0
+  - key: TaskWindow
+    prefab: {fileID: 1967842412839523635, guid: 849f392e485f8944bb18b245185bdb24, type: 3}
+    layer: 20
+    exclusive: 0
+  - key: RankWindow
+    prefab: {fileID: 5502539557877216492, guid: 52a85b7f0e9876347b221fb176952f43, type: 3}
+    layer: 20
+    exclusive: 0
+  - key: GalleryWindow
+    prefab: {fileID: 8060640892506066280, guid: 45f038f0f07534447b48e0475c5b3f46, type: 3}
+    layer: 20
+    exclusive: 0
   - key: LuckyWheelWindow
     prefab: {fileID: 1833736439304078246, guid: 242790906ae057341a7de4198d83babf, type: 3}
     layer: 20

@@ -45,6 +45,10 @@ D:/UGit/CommonUIFramework/
 - 按钮：预制体上的 `UIButtonBinding.Click`（UnityEvent）添加持久监听，目标为本窗口的 `public void` 方法。
 - 开关：`UIToggleBinding.ValueChanged`（UnityEvent<bool>）绑定到 `public void Xxx(bool)`。
 - 列表行：`UIListItem.RaiseClick()` 由行预制体的按钮绑定，`UIListView.ItemClicked` 由所属窗口在自身脚本里订阅。
+- 列表布局：`UIListView` 一个组件两种模式 —— `columns = 1` 竖排（行横向撑满 content），`columns > 1` 网格
+  （格子宽度取 `itemWidth`，整体在 content 里居中）。任务 / 排行用竖排，图鉴用 4 列网格，同一套组件。
+- 行内按钮的着色一律改 `Button.colors`（ColorBlock），不要直接改 `Image.color`：底图颜色会被 Selectable 的状态刷新覆盖，
+  而 CanvasRenderer 的色调是**乘**在 `Graphic.color` 上的，两者混用会得到比预期深一档的颜色。
 - 点击音：订阅静态事件 `UIButtonBinding.Clicked`，框架不依赖任何具体音频管理器。
 
 ### 3.3 生命周期
@@ -99,7 +103,14 @@ D:/UGit/CommonUIFramework/
   - 编辑器与 `DEVELOPMENT_BUILD` 默认显示，正式包默认关闭；键盘 `F1` 或触屏**三指同点**切换。
   - 真机上胶囊位置取 `tt.getMenuButtonBoundingClientRect()` 的**真实值**（jslib `CommonUI_GetMenuButtonRect`），拿不到才退回 `MiniGameNavBarGuide` 的设计像素默认值 —— 所以真机看到的红块就是胶囊真正压住的地方。
   - 设计像素默认值只在 `MiniGameNavBarGuide` 里定义一处（`DefaultStatusBarHeight` / `DefaultCapsuleSize` / `DefaultCapsuleBottom` 等），运行时叠加层、编辑器窗口、预制体组件都从这里取，不会出现三份数字对不上。
-- 常用尺寸：主菜单按钮 540×112；普通弹窗 820～920 宽；列表行 120 高、行距 12；Toast 760×130、距底 300。
+- **列表窗统一骨架**（任务 / 排行 / 图鉴）：板 `900×1240`，橙色标题条，**760 版心**滚动区，底部一行（按钮或常驻信息）。
+  - 滚动区固定三件套：`Viewport`（带 `Mask`）+ `Content`（顶部横向拉伸）+ 板上的 `ScrollRect`（Clamped，灵敏度 30）。
+  - 任务：进度行 `y = -200`、进度条 `-232`、滚动区 `760×760 @ y = -50`、行高 `150` / 间距 `12`、底部按钮 `y = -530`。
+  - 排行：提示行 `-196`、滚动区 `760×740 @ y = -40`、行高 `118` / 间距 `10`、分隔线 `-418`、「我的排名」条 `760×140 @ y = -494`。
+  - 图鉴：进度行 / 进度条同任务，滚动区 `760×740 @ y = -40`，格 `172×210`、间距 `14`、**4 列**（4×172 + 3×14 = 730，在 760 版心内居中）。
+  - 所有行 / 格子底色统一用 `Popups/popup_row.png`（808×164，Sliced，border 32/24）。它是米黄描金边的底，
+    状态色一律走「色调相乘」：默认纯白、可领取压暖 `(1, .94, .78)`、未解锁压灰 `(.70, .69, .67)`。
+- 常用尺寸：主菜单按钮 540×112；普通弹窗 820～920 宽；列表行 118～150 高、行距 10～12；Toast 760×130、距底 300。
 - 锚点规则：顶栏用上拉伸，底部提示用下中锚点，弹窗内容用中心锚点，列表行用顶部横向拉伸。
 - **任务条是抽屉**（对标 `Rent_Pool` 的 `TaskFloat`）：根 364×176、锚点/轴心 `(1,1)`、`anchoredPosition (0,-192)`、收起 `collapsedX = 219`。`task_banner.png` / `task_banner_expanded.png` 都是 364×176 且**没有九宫格切边**，必须按原生尺寸 1:1 摆，不能拉伸。箭头烘在底图里（开=▶，关=◀），`DrawerToggle` 只放透明热区。
 - 抽屉右区两行：上排 `TaskTitle`（任务名），下排左 `TaskProgress`（`0/5` 进度）+ 下排右 `TaskRewards`（120×64，金币 / 兑换票各一行「图标 + 数量」，位置沿用 Rent_Pool 的 `-70,-29.5`）。Rent_Pool 用 TMP 的行内 sprite，框架层是 legacy `Text`，所以拆成 Image + Text，效果一致。
