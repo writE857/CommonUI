@@ -105,6 +105,11 @@ namespace CommonUIFramework.Editor
             EnsureFolder(GeneratedDir);
             EnsureFolder(ResourcesDir);
 
+            // 早期版本把窗口清单写在 Generated/ 下，和 Resources/ 那份撞了同一个 GUID，
+            // Unity 每次导入都会给其中一份重新发 GUID（meta 一直抖）。清单现在只在 Resources/，
+            // 这里顺手把历史遗留的那份删掉，避免重复 GUID。
+            AssetDatabase.DeleteAsset(GeneratedDir + "/UIWindowCatalog.asset");
+
             Sprite rounded = EnsureRoundedSprite();
             var prefabs = new Dictionary<string, GameObject>();
 
@@ -393,12 +398,13 @@ namespace CommonUIFramework.Editor
 
             GameObject board = RectNode("Board", safe.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f), new Vector2(900f, 1240f), new Vector2(0f, -20f));
-            AddImage(board, Color.white, Art("Popups", "popup_board"), Image.Type.Sliced);
+            AddImage(board, Color.white, Art("Popups", "popup_board"), Image.Type.Sliced).raycastTarget = true;
 
             // 标题条
             GameObject header = RectNode("Header", board.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
                 new Vector2(0.5f, 0.5f), new Vector2(820f, 150f), new Vector2(0f, -70f));
-            AddImage(header, HeaderColor, Art("Popups", "popup_board_header"), Image.Type.Sliced);
+            AddImage(header, HeaderColor, Art("Popups", "popup_board_header"), Image.Type.Sliced)
+                .raycastTarget = true;
             GameObject headerLabel = Stretch("Title", header.transform);
             SetObjectField(window, "titleLabel",
                 AddText(headerLabel, "兑换票", 52, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold, true));
@@ -1047,7 +1053,10 @@ namespace CommonUIFramework.Editor
         {
             GameObject board = RectNode("Board", safe.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f), new Vector2(width, height), new Vector2(0f, -20f));
-            AddImage(board, Color.white, Art("Popups", "popup_board"), Image.Type.Sliced);
+            Image boardImage = AddImage(board, Color.white, Art("Popups", "popup_board"), Image.Type.Sliced);
+            // 面板本体必须是 raycastTarget：否则点在面板的空白处会穿透到底下的全屏 Backdrop，
+            // 变成「点哪儿都关窗口」（设置页连开关都点不到就是这个原因）。现在只有面板外的遮罩才关。
+            boardImage.raycastTarget = true;
             return board;
         }
 
@@ -1057,7 +1066,9 @@ namespace CommonUIFramework.Editor
             GameObject header = RectNode("Header", board.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
                 new Vector2(0.5f, 0.5f), new Vector2(720f, 140f), new Vector2(0f, -64f));
             // popup_board_header 本身是米白描金边的横幅，乘上标题橙才是「橙标题条」，白字才看得清。
-            AddImage(header, HeaderColor, Art("Popups", "popup_board_header"), Image.Type.Sliced);
+            // 标题条上沿比面板高出几像素，也要能挡点击，否则点标题边缘会漏到 Backdrop 上关窗口。
+            AddImage(header, HeaderColor, Art("Popups", "popup_board_header"), Image.Type.Sliced)
+                .raycastTarget = true;
 
             GameObject label = Stretch("Title", header.transform);
             AddText(label, text, 48, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold, true);
@@ -1088,6 +1099,11 @@ namespace CommonUIFramework.Editor
             GameObject row = RectNode(name, board.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f), new Vector2(560f, 96f), new Vector2(0f, y));
 
+            // 整行都是热区：Toggle 挂行节点，配一张全透明但吃射线（raycastTarget = true）的底，
+            // 点文字、点开关四周都能切，不用去戳那个 72×72 的小方块。
+            Image rowHit = AddImage(row, new Color(1f, 1f, 1f, 0f));
+            rowHit.raycastTarget = true;
+
             GameObject box = RectNode("Box", row.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
                 new Vector2(0f, 0.5f), new Vector2(72f, 72f), new Vector2(40f, 0f));
             Image boxImage = AddImage(box, RowWhite, sprite, Image.Type.Sliced);
@@ -1095,12 +1111,13 @@ namespace CommonUIFramework.Editor
                 new Vector2(0.5f, 0.5f), new Vector2(44f, 44f), Vector2.zero);
             Image checkImage = AddImage(check, ButtonGreen, sprite, Image.Type.Sliced);
 
-            Toggle toggle = box.AddComponent<Toggle>();
+            Toggle toggle = row.AddComponent<Toggle>();
             toggle.targetGraphic = boxImage;
             toggle.graphic = checkImage;
             toggle.isOn = initial;
 
-            UIToggleBinding binding = box.AddComponent<UIToggleBinding>();
+            // UIToggleBinding 带 [RequireComponent(typeof(Toggle))]，必须和 Toggle 同一节点
+            UIToggleBinding binding = row.AddComponent<UIToggleBinding>();
             SetObjectField(binding, "toggle", toggle);
             BindToggle(binding, target, method);
 
