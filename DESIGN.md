@@ -95,6 +95,10 @@ D:/UGit/CommonUIFramework/
   - 想跟真机一致（顶栏就在屏幕最上面、胶囊压住右侧一小块）就把 `editorTopReserve` 改成 `0`。改哪个值不用手改 YAML：菜单 `Tools/Common UI/小游戏遮挡区预览` 里两个按钮直接写回预制体。
 - **遮挡区是调试窗口，不是场景物体**：菜单 `Tools/Common UI/小游戏遮挡区预览`（可跟 Game 视图并排停靠）按当前 Game 视图宽高比画出状态栏 / 胶囊 / 手势条，横向 1 单位 = 1 设计像素，窗口里看到的相对位置就是真机上的相对位置。
   - `FrameworkDemo.unity` 里**不再烘焙** `MiniGameNavBarGuide`；需要整条辅助线贴在屏幕上编辑时，点窗口里的「在当前场景放一条辅助线 / 移除」即可，用完删掉，场景保持干净。
+- **运行时也要能看**：`MiniGameDebugOverlay` 在进场景后自建一个 `sortingOrder = 32000` 的全屏 Canvas，把状态栏 / 胶囊 / 手势条 / 安全区边框当半透明色块盖在游戏画面上（全部 `raycastTarget = false`，不吃点击）。
+  - 编辑器与 `DEVELOPMENT_BUILD` 默认显示，正式包默认关闭；键盘 `F1` 或触屏**三指同点**切换。
+  - 真机上胶囊位置取 `tt.getMenuButtonBoundingClientRect()` 的**真实值**（jslib `CommonUI_GetMenuButtonRect`），拿不到才退回 `MiniGameNavBarGuide` 的设计像素默认值 —— 所以真机看到的红块就是胶囊真正压住的地方。
+  - 设计像素默认值只在 `MiniGameNavBarGuide` 里定义一处（`DefaultStatusBarHeight` / `DefaultCapsuleSize` / `DefaultCapsuleBottom` 等），运行时叠加层、编辑器窗口、预制体组件都从这里取，不会出现三份数字对不上。
 - 常用尺寸：主菜单按钮 540×112；普通弹窗 820～920 宽；列表行 120 高、行距 12；Toast 760×130、距底 300。
 - 锚点规则：顶栏用上拉伸，底部提示用下中锚点，弹窗内容用中心锚点，列表行用顶部横向拉伸。
 - **任务条是抽屉**（对标 `Rent_Pool` 的 `TaskFloat`）：根 364×176、锚点/轴心 `(1,1)`、`anchoredPosition (0,-192)`、收起 `collapsedX = 219`。`task_banner.png` / `task_banner_expanded.png` 都是 364×176 且**没有九宫格切边**，必须按原生尺寸 1:1 摆，不能拉伸。箭头烘在底图里（开=▶，关=◀），`DrawerToggle` 只放透明热区。

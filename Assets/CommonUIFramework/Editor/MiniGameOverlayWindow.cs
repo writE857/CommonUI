@@ -14,17 +14,17 @@ namespace CommonUIFramework.Editor
     /// </summary>
     public sealed class MiniGameOverlayWindow : EditorWindow
     {
-        // ---- 与 MiniGameNavBarGuide 的默认值保持同源，改这里记得同步 ----
-        private const float DesignWidth = 1080f;
-        private const float StatusBarHeight = 127f;
-        private static readonly Vector2 CapsuleSize = new Vector2(250f, 92f);
-        private const float CapsuleRight = 20f;
-        private const float CapsuleTopOffset = 139f;
-        private static readonly Vector2 HomeIndicatorSize = new Vector2(386f, 14f);
-        private const float HomeIndicatorBottom = 23f;
+        // 全部取自 MiniGameNavBarGuide 的默认值，和运行时叠加层、预制体组件共用同一份数字。
+        private const float DesignWidth = MiniGameNavBarGuide.DesignWidth;
+        private const float StatusBarHeight = MiniGameNavBarGuide.DefaultStatusBarHeight;
+        private static readonly Vector2 CapsuleSize = MiniGameNavBarGuide.DefaultCapsuleSize;
+        private const float CapsuleRight = MiniGameNavBarGuide.DefaultCapsuleRight;
+        private const float CapsuleTopOffset = MiniGameNavBarGuide.DefaultCapsuleTopOffset;
+        private static readonly Vector2 HomeIndicatorSize = MiniGameNavBarGuide.DefaultHomeIndicatorSize;
+        private const float HomeIndicatorBottom = MiniGameNavBarGuide.DefaultHomeIndicatorBottom;
 
         /// <summary>胶囊底边 —— 顶栏内容落在它下面才算完全避开。</summary>
-        private static readonly float CapsuleBottom = CapsuleTopOffset + CapsuleSize.y;
+        private static readonly float CapsuleBottom = MiniGameNavBarGuide.DefaultCapsuleBottom;
 
         private const string HudPrefabPath = "Assets/CommonUIFramework/Samples/Prefabs/HudWindow.prefab";
         private const string GuidePrefabPath = "Assets/CommonUIFramework/Samples/Prefabs/MiniGameNavBarGuide.prefab";
@@ -193,6 +193,17 @@ namespace CommonUIFramework.Editor
                 {
                     if (GUILayout.Button("在当前场景放一条辅助线")) AddGuideToScene();
                     if (GUILayout.Button("移除场景里的辅助线")) RemoveGuideFromScene();
+                }
+
+                EditorGUILayout.LabelField(
+                    "运行时叠加层：编辑器 / 开发包默认显示，键盘 F1 或触屏三指同点切换；" +
+                    "真机上胶囊位置取 tt.getMenuButtonBoundingClientRect() 的真实值。",
+                    EditorStyles.wordWrappedMiniLabel);
+
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    if (GUILayout.Button("运行时叠加层：显示")) MiniGameDebugOverlay.Visible = true;
+                    if (GUILayout.Button("隐藏")) MiniGameDebugOverlay.Visible = false;
                 }
             }
         }

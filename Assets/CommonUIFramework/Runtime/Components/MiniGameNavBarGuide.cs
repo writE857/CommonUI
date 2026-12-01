@@ -16,24 +16,40 @@ namespace CommonUI
     [DisallowMultipleComponent]
     public sealed class MiniGameNavBarGuide : MonoBehaviour
     {
+        // 遮挡区默认值的唯一来源：MiniGameNavBarGuide / MiniGameDebugOverlay / 编辑器调试窗口
+        // 都从这里取，改一处三处同步，不会出现「辅助线画的和真机让位对不上」。
+        public const float DesignWidth = 1080f;
+        public const float DefaultStatusBarHeight = 127f;
+        public static readonly Vector2 DefaultCapsuleSize = new Vector2(250f, 92f);
+        public const float DefaultCapsuleRight = 20f;
+        public const float DefaultCapsuleTopOffset = 139f;
+        public static readonly Vector2 DefaultHomeIndicatorSize = new Vector2(386f, 14f);
+        public const float DefaultHomeIndicatorBottom = 23f;
+
+        /// <summary>胶囊按钮底边（设计像素）—— 顶栏内容落在它下面才算完全避开。</summary>
+        public static float DefaultCapsuleBottom
+        {
+            get { return DefaultCapsuleTopOffset + DefaultCapsuleSize.y; }
+        }
+
         [Header("设计像素（1080 宽）")]
         [Tooltip("顶部状态栏高度，44pt ≈ 127")]
-        public float statusBarHeight = 127f;
+        public float statusBarHeight = DefaultStatusBarHeight;
 
         [Tooltip("右上角胶囊按钮尺寸，87×32pt ≈ 250×92")]
-        public Vector2 capsuleSize = new Vector2(250f, 92f);
+        public Vector2 capsuleSize = DefaultCapsuleSize;
 
         [Tooltip("胶囊右侧留白，7pt ≈ 20")]
-        public float capsuleRight = 20f;
+        public float capsuleRight = DefaultCapsuleRight;
 
         [Tooltip("胶囊顶边距屏幕顶，状态栏 + 4pt ≈ 139")]
-        public float capsuleTopOffset = 139f;
+        public float capsuleTopOffset = DefaultCapsuleTopOffset;
 
         [Tooltip("底部手势条尺寸，134×5pt ≈ 386×14")]
-        public Vector2 homeIndicatorSize = new Vector2(386f, 14f);
+        public Vector2 homeIndicatorSize = DefaultHomeIndicatorSize;
 
         [Tooltip("手势条距屏幕底，8pt ≈ 23")]
-        public float homeIndicatorBottom = 23f;
+        public float homeIndicatorBottom = DefaultHomeIndicatorBottom;
 
         [Header("显示")]
         [Tooltip("运行时自动隐藏（只是排版辅助，不该出现在游戏里）")]
