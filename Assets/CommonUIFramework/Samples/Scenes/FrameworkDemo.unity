@@ -519,28 +519,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &1821098700
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 995457758}
-    m_Modifications:
-    - target: {fileID: 6517732531074292953, guid: d09074dc1bfa89246a4a2552dbe67024, type: 3}
-      propertyPath: m_Name
-      value: MiniGameNavBarGuide
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: d09074dc1bfa89246a4a2552dbe67024, type: 3}
---- !u!224 &1821098701 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 2359285211952885343, guid: d09074dc1bfa89246a4a2552dbe67024, type: 3}
-  m_PrefabInstance: {fileID: 1821098700}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

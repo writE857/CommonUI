@@ -1044,8 +1044,9 @@ namespace CommonUIFramework.Editor
             BakeWindow(sceneUi.transform, "HudWindow", prefabs);
             BakeWindow(sceneUi.transform, "MainMenuWindow", prefabs);
 
-            // 排版辅助：小游戏状态栏 / 胶囊 / 手势条，运行时自己关掉。
-            BakeWindow(sceneUi.transform, "MiniGameNavBarGuide", prefabs);
+            // 遮挡区辅助线不烘进场景：它是排版参考，不是游戏内容。
+            // 要看就在 Tools/Common UI/小游戏遮挡区预览 里看（也能一键放进/移除当前场景），
+            // 预制体照常生成在 Samples/Prefabs/MiniGameNavBarGuide.prefab，随时可拖。
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);

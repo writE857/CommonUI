@@ -92,6 +92,9 @@ D:/UGit/CommonUIFramework/
 - 所有位置/尺寸以参考像素写死在预制体里，禁止运行时用代码拼 UI。
 - 顶部 HUD 高度 **150**（与 `UILayoutFactory.HudHeight` 对齐）。
 - **顶栏必须让开抖音胶囊按钮**：胶囊底边 = `capsuleTopOffset 139 + capsuleSize.y 92 = 231` 设计像素。`HudWindow` 的 `UISafeArea.editorTopReserve` 填 **231** —— 编辑器 / 桌面没有宿主安全区信息时按这个值让位，小游戏宿主下胶囊底边已经折算进宿主安全区，会自动跳过，不会重复让位。改了胶囊尺寸记得同步这个值（`UIFrameworkBuilder.NavCapsuleBottom` 与 `MiniGameNavBarGuide` 的默认值必须一致）。
+  - 想跟真机一致（顶栏就在屏幕最上面、胶囊压住右侧一小块）就把 `editorTopReserve` 改成 `0`。改哪个值不用手改 YAML：菜单 `Tools/Common UI/小游戏遮挡区预览` 里两个按钮直接写回预制体。
+- **遮挡区是调试窗口，不是场景物体**：菜单 `Tools/Common UI/小游戏遮挡区预览`（可跟 Game 视图并排停靠）按当前 Game 视图宽高比画出状态栏 / 胶囊 / 手势条，横向 1 单位 = 1 设计像素，窗口里看到的相对位置就是真机上的相对位置。
+  - `FrameworkDemo.unity` 里**不再烘焙** `MiniGameNavBarGuide`；需要整条辅助线贴在屏幕上编辑时，点窗口里的「在当前场景放一条辅助线 / 移除」即可，用完删掉，场景保持干净。
 - 常用尺寸：主菜单按钮 540×112；普通弹窗 820～920 宽；列表行 120 高、行距 12；Toast 760×130、距底 300。
 - 锚点规则：顶栏用上拉伸，底部提示用下中锚点，弹窗内容用中心锚点，列表行用顶部横向拉伸。
 - **任务条是抽屉**（对标 `Rent_Pool` 的 `TaskFloat`）：根 364×176、锚点/轴心 `(1,1)`、`anchoredPosition (0,-192)`、收起 `collapsedX = 219`。`task_banner.png` / `task_banner_expanded.png` 都是 364×176 且**没有九宫格切边**，必须按原生尺寸 1:1 摆，不能拉伸。箭头烘在底图里（开=▶，关=◀），`DrawerToggle` 只放透明热区。

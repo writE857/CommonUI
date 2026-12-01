@@ -90,7 +90,8 @@ openFromAlpha / ease` 六个字段，每个窗口单独调，不用改代码。�
 | 能力 | 组件 | 说明 |
 | --- | --- | --- |
 | 安全区 | `UISafeArea` | 向宿主问真实安全区；额外提供 `editorTopReserve`，让**编辑器里看到的排版等于真机排版** |
-| 导航栏辅助线 | `MiniGameNavBarGuide` | `[ExecuteAlways]`，编辑模式画出状态栏 / 胶囊按钮 / 底部手势条的遮挡区，Play 时自动隐藏 |
+| 遮挡区调试窗口 | `Tools/Common UI/小游戏遮挡区预览` | 按当前 Game 视图比例画出状态栏 / 胶囊按钮 / 底部手势条，可跟 Game 视图并排停靠；**不往场景里塞物体** |
+| 场景内辅助线（可选） | `MiniGameNavBarGuide` | 需要贴着屏幕编辑时，从上面那个窗口一键放进/移除当前场景，`[ExecuteAlways]`，Play 时自动隐藏 |
 
 胶囊按钮（`tt.getMenuButtonBoundingClientRect`）盖在 Canvas 之上、且**不在** `Screen.safeArea` 里，
 所以顶栏需要单独让位：胶囊底边 = `139 + 92 = 231` 设计像素，`HudWindow` 的 `editorTopReserve` 就填这个值。
@@ -116,6 +117,7 @@ openFromAlpha / ease` 六个字段，每个窗口单独调，不用改代码。�
 
 | 菜单 | 作用 |
 | --- | --- |
+| `Tools/Common UI/小游戏遮挡区预览` | 抖音状态栏 / 胶囊 / 手势条的遮挡区调试窗口，可停靠在 Game 视图旁边 |
 | `Tools/Common UI/Rebuild Framework Assets` | 重建通用框架层的全部示例窗口、窗口清单与 `FrameworkDemo.unity` |
 | `Tools/Common UI/Validate Framework Assets` | 离线校验预制体引用完整性（缺脚本 / 缺图 / 悬空引用） |
 | `Tools/Common UI/Bind RentPool Window Controllers` | 把严格复刻层预制体的按钮/开关重新绑到窗口控制器（幂等） |
