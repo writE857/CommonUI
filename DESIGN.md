@@ -140,7 +140,7 @@ Assets/Prefabs/UI/Parts/*.prefab     按钮 onClick 持久绑定到控制器方�
 ## 7. 验证方式
 
 - 编译：Unity 2022.3.62f2 打开工程，Console 无编译错误。
-- 通用框架层：菜单 `Tools/Common UI/Validate Framework Assets`，期望 `PASSED: 7 windows, scene OK`；打开 `FrameworkDemo.unity` 点 Play，
+- 通用框架层：菜单 `Tools/Common UI/Validate Framework Assets`，期望输出 `PASSED: N windows, scene OK`（N 为 `UIWindowCatalog` 里的窗口数，当前 10）；打开 `FrameworkDemo.unity` 点 Play，
   主菜单 5 个按钮分别打开设置、排行榜、确认框、结算页与 Toast，Escape 关闭最上层弹窗。
 - 严格复刻层：打开 `Demo.unity` 点 Play。顶栏设置/体力/兑换票/金币、主界面开始按钮、右侧排行/任务/图鉴、任务浮条抽屉、
   弹窗主次按钮与三个开关、结算页复活/双倍、图鉴格子领取——全部应有反应。
