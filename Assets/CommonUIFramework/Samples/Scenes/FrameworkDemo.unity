@@ -509,6 +509,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6168308658383593280, guid: 26fe6b6e77ac59f4fa2c537875f6a001, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -374
+      objectReference: {fileID: 0}
     - target: {fileID: 9145772616043103794, guid: 26fe6b6e77ac59f4fa2c537875f6a001, type: 3}
       propertyPath: m_Name
       value: MainMenuWindow
