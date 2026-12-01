@@ -1,14 +1,15 @@
 using System;
 using System.Collections;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace CommonUI.Samples
 {
     /// <summary>
     /// 顶栏窗口（Hud 层，常驻）：左边设置齿轮，右边体力 / 兑换票 / 金币三个资源格子。
-    /// 每个格子都是「图标 + 数字 + 加号」，点格子或加号都打开对应的资源弹窗。
-    /// 排版对齐 Rent_Pool 的 HudBar，按钮全部在预制体 Inspector 里绑定。
+    ///
+    /// 三个格子是**三个独立预制体**（CurrencyStamina / CurrencyTicket / CurrencyCoin），
+    /// 每个预制体自带「图标 + 数字 + 加号 + 点开哪个弹窗」，各调各的；
+    /// 本窗口只持有三个 <see cref="UICurrencyPill"/> 引用，负责刷新数字和播到账动画。
     ///
     /// 资源到账时这里负责三件事，业务方都不用额外调用：
     /// 1. 图标从来源节点爆开、飞进对应格子（<see cref="UIRewardFly"/>）；
@@ -17,17 +18,10 @@ namespace CommonUI.Samples
     /// </summary>
     public sealed class HudWindow : UIWindow
     {
-        [SerializeField] private Text staminaLabel;
-        [SerializeField] private Text ticketLabel;
-        [SerializeField] private Text coinLabel;
-
-        [Header("资源飞行动画的目标格子（生成器自动填）")]
-        [SerializeField] private RectTransform staminaPill;
-        [SerializeField] private RectTransform ticketPill;
-        [SerializeField] private RectTransform coinPill;
-        [SerializeField] private Image staminaIcon;
-        [SerializeField] private Image ticketIcon;
-        [SerializeField] private Image coinIcon;
+        [Header("三个资源格子（各自一个预制体实例）")]
+        [SerializeField] private UICurrencyPill staminaPill;
+        [SerializeField] private UICurrencyPill ticketPill;
+        [SerializeField] private UICurrencyPill coinPill;
 
         [Header("数字滚动")]
         [SerializeField, Min(0.01f)] private float rollDuration = 0.35f;
@@ -69,7 +63,7 @@ namespace CommonUI.Samples
         /// <summary><paramref name="animate"/> 为 false 时直接跳到目标值（首次显示 / 重新打开）。</summary>
         private void RefreshValues(bool animate)
         {
-            if (staminaLabel == null || ticketLabel == null || coinLabel == null) return;
+            if (staminaPill == null || ticketPill == null || coinPill == null) return;
 
             if (!animate || _shownStamina < 0)
             {
@@ -91,19 +85,19 @@ namespace CommonUI.Samples
         private void ApplyStamina(int value)
         {
             _shownStamina = value;
-            if (staminaLabel != null) staminaLabel.text = value + "/" + DemoState.MaxStamina;
+            if (staminaPill != null) staminaPill.SetText(value + "/" + DemoState.MaxStamina);
         }
 
         private void ApplyTickets(int value)
         {
             _shownTickets = value;
-            if (ticketLabel != null) ticketLabel.text = value.ToString();
+            if (ticketPill != null) ticketPill.SetText(value);
         }
 
         private void ApplyCoins(int value)
         {
             _shownCoins = value;
-            if (coinLabel != null) coinLabel.text = value.ToString();
+            if (coinPill != null) coinPill.SetText(value);
         }
 
         private void RollTo(ref Coroutine routine, int from, int to, Action<int> apply)
@@ -148,26 +142,16 @@ namespace CommonUI.Samples
 
         private void HandleGained(ResourceKind kind, int amount, RectTransform source)
         {
-            RectTransform target = PillOf(kind);
-            Image icon = IconOf(kind);
-            if (target == null || icon == null) return;
+            UICurrencyPill pill = PillOf(kind);
+            if (pill == null || pill.Icon == null) return;
 
             // 飞几张按增量走：+1 票只飞一张太单薄，最少 2 张、最多 12 张。
             int count = Mathf.Clamp(amount, 2, 12);
 
-            UIRewardFly.Play(icon.sprite, source, target, count, () => Punch(target));
+            UIRewardFly.Play(pill.Icon.sprite, source, pill.Rect, count, pill.Punch);
         }
 
-        private void Punch(RectTransform target)
-        {
-            if (target == null) return;
-
-            UIPunchScale punch = target.GetComponent<UIPunchScale>();
-            if (punch == null) punch = target.gameObject.AddComponent<UIPunchScale>();
-            punch.Punch();
-        }
-
-        private RectTransform PillOf(ResourceKind kind)
+        private UICurrencyPill PillOf(ResourceKind kind)
         {
             switch (kind)
             {
@@ -178,36 +162,10 @@ namespace CommonUI.Samples
             }
         }
 
-        private Image IconOf(ResourceKind kind)
-        {
-            switch (kind)
-            {
-                case ResourceKind.Stamina: return staminaIcon;
-                case ResourceKind.Ticket: return ticketIcon;
-                case ResourceKind.Coin: return coinIcon;
-                default: return null;
-            }
-        }
-
-        // 以下 public 方法即预制体里按钮的绑定目标。
+        // 以下 public 方法即预制体里按钮的绑定目标（三个资源格子的点击在自己的预制体里绑）。
         public void OpenSettings()
         {
             UIManager.Instance.Open("SettingsWindow");
-        }
-
-        public void OpenStamina()
-        {
-            UIManager.Instance.Open("ResourceDialogWindow", "stamina");
-        }
-
-        public void OpenTicket()
-        {
-            UIManager.Instance.Open("ResourceDialogWindow", "ticket");
-        }
-
-        public void OpenCoin()
-        {
-            UIManager.Instance.Open("ResourceDialogWindow", "coin");
         }
     }
 }

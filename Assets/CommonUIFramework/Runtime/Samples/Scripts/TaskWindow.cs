@@ -19,12 +19,15 @@ namespace CommonUI.Samples
         [SerializeField] private Button claimAllButton;
         [SerializeField] private Text claimAllLabel;
 
+        [Tooltip("奖励图标表，下标 = TaskRewardKind：0 金币 / 1 兑换票 / 2 体力")]
+        [SerializeField] private Sprite[] rewardIcons;
+
         private readonly List<TaskEntry> _tasks = new List<TaskEntry>();
         private readonly List<object> _payload = new List<object>();
 
         protected override void OnInit()
         {
-            SampleData.FillTasks(_tasks);
+            SampleData.FillTasks(_tasks, rewardIcons);
             if (listView != null) listView.ItemClicked += HandleItemClicked;
         }
 
@@ -82,11 +85,23 @@ namespace CommonUI.Samples
 
             if (!entry.ReachGoal)
             {
-                ShowToast("还没完成：" + entry.desc);
+                GoTo(entry);
                 return;
             }
 
             Claim(entry);
+        }
+
+        /// <summary>「前往」：配了 goToWindow 就打开对应窗口，否则只提示。</summary>
+        private void GoTo(TaskEntry entry)
+        {
+            if (!string.IsNullOrEmpty(entry.goToWindow))
+            {
+                UIManager.Instance.Open(entry.goToWindow);
+                return;
+            }
+
+            ShowToast("去完成：" + entry.desc);
         }
 
         /// <summary>预制体里「一键领取」按钮的绑定目标。</summary>
@@ -110,13 +125,27 @@ namespace CommonUI.Samples
             ShowToast("一键领取完成，共 " + count + " 项");
         }
 
-        /// <summary>发放单个任务奖励：走 DemoState，顶栏会自动飞图标 + 滚数字。</summary>
+        /// <summary>发放单个任务奖励：按奖励格逐项走 DemoState，顶栏会自动飞图标 + 滚数字。</summary>
         private void Claim(TaskEntry entry, bool refresh = true)
         {
             entry.claimed = true;
 
-            if (entry.coinReward > 0) DemoState.AddCoins(entry.coinReward, (RectTransform)transform);
-            if (entry.ticketReward > 0) DemoState.AddTickets(entry.ticketReward, (RectTransform)transform);
+            for (int i = 0; i < entry.rewards.Count; i++)
+            {
+                TaskReward reward = entry.rewards[i];
+                switch (reward.kind)
+                {
+                    case TaskRewardKind.Coin:
+                        DemoState.AddCoins(reward.amount, (RectTransform)transform);
+                        break;
+                    case TaskRewardKind.Ticket:
+                        DemoState.AddTickets(reward.amount, (RectTransform)transform);
+                        break;
+                    case TaskRewardKind.Stamina:
+                        DemoState.AddStamina(reward.amount, (RectTransform)transform);
+                        break;
+                }
+            }
 
             if (refresh)
             {
@@ -127,11 +156,28 @@ namespace CommonUI.Samples
 
         private static string BuildRewardText(TaskEntry entry)
         {
-            if (entry.coinReward > 0 && entry.ticketReward > 0)
-                return "金币 +" + entry.coinReward + "  兑换票 +" + entry.ticketReward;
-            if (entry.coinReward > 0) return "金币 +" + entry.coinReward;
-            if (entry.ticketReward > 0) return "兑换票 +" + entry.ticketReward;
-            return "已记录";
+            if (entry.rewards.Count == 0) return "已记录";
+
+            System.Text.StringBuilder builder = new System.Text.StringBuilder();
+            for (int i = 0; i < entry.rewards.Count; i++)
+            {
+                if (i > 0) builder.Append("  ");
+                builder.Append(NameOf(entry.rewards[i].kind));
+                builder.Append(" +");
+                builder.Append(entry.rewards[i].amount);
+            }
+            return builder.ToString();
+        }
+
+        private static string NameOf(TaskRewardKind kind)
+        {
+            switch (kind)
+            {
+                case TaskRewardKind.Coin: return "金币";
+                case TaskRewardKind.Ticket: return "兑换票";
+                case TaskRewardKind.Stamina: return "体力";
+                default: return "奖励";
+            }
         }
 
         public void CloseSelf()

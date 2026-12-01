@@ -113,6 +113,7 @@ namespace CommonUIFramework.Editor
             Sprite rounded = EnsureRoundedSprite();
             var prefabs = new Dictionary<string, GameObject>();
 
+            BuildCurrencyPills(rounded);
             BuildHud(rounded, prefabs);
             BuildMainMenu(rounded, prefabs);
             BuildResourceDialog(rounded, prefabs);
@@ -159,55 +160,113 @@ namespace CommonUIFramework.Editor
             MakeButton(settings, settingsImage, Color.white, new Color(0.92f, 0.92f, 0.92f, 1f));
             BindClick(settings, window, "OpenSettings");
 
-            // 三个资源格子：右对齐，从右往左 金币 / 兑换票 / 体力
-            GameObject stamina = BuildCurrencyPill(bar, "Stamina", -687f, -92f, "energy", "0/0", window, "OpenStamina");
-            GameObject ticket = BuildCurrencyPill(bar, "Ticket", -421f, -92f, "ticket", "0", window, "OpenTicket");
-            GameObject coin = BuildCurrencyPill(bar, "Coin", -155f, -92f, "coin", "0", window, "OpenCoin");
-
-            SetObjectField(window, "staminaLabel", FindChild<Text>(stamina, "Value"));
-            SetObjectField(window, "ticketLabel", FindChild<Text>(ticket, "Value"));
-            SetObjectField(window, "coinLabel", FindChild<Text>(coin, "Value"));
-
-            // 资源到账动画的落点与飞行图标
-            SetObjectField(window, "staminaPill", (RectTransform)stamina.transform);
-            SetObjectField(window, "ticketPill", (RectTransform)ticket.transform);
-            SetObjectField(window, "coinPill", (RectTransform)coin.transform);
-            SetObjectField(window, "staminaIcon", FindChild<Image>(stamina, "Icon"));
-            SetObjectField(window, "ticketIcon", FindChild<Image>(ticket, "Icon"));
-            SetObjectField(window, "coinIcon", FindChild<Image>(coin, "Icon"));
+            // 三个资源格子：各是一份独立预制体的嵌套实例，右对齐、从右往左 金币 / 兑换票 / 体力。
+            // 这里只摆位置，尺寸 / 图标 / 文字 / 点开哪个弹窗都在各自的预制体里。
+            SetObjectField(window, "staminaPill", PlacePill("CurrencyStamina", bar, new Vector2(-687f, -92f)));
+            SetObjectField(window, "ticketPill", PlacePill("CurrencyTicket", bar, new Vector2(-421f, -92f)));
+            SetObjectField(window, "coinPill", PlacePill("CurrencyCoin", bar, new Vector2(-155f, -92f)));
 
             prefabs[root.name] = SavePrefab(root, PrefabDir + "/HudWindow.prefab");
         }
 
         /// <summary>一个资源格子：木框底板 + 左侧图标 + 数字 + 右侧加号，整块可点。</summary>
-        private static GameObject BuildCurrencyPill(GameObject bar, string name, float x, float y,
-            string iconName, string value, UnityEngine.Object target, string method)
+        // ---------------------------------------------------------------- 顶栏资源格子（三个独立预制体）
+        // 体力 / 兑换票 / 金币各存一份预制体：图、字号、配色、点开哪个弹窗都在各自预制体里改；
+        // HudWindow 只持有三个 UICurrencyPill 引用，不参与排版，也不写死任何一个格子的样子。
+
+        private static void BuildCurrencyPills(Sprite rounded)
         {
-            GameObject pill = RectNode(name, bar.transform, new Vector2(1f, 1f), new Vector2(1f, 1f),
-                new Vector2(0.5f, 0.5f), new Vector2(250f, 100f), new Vector2(x, y));
+            BuildCurrencyPillPrefab(rounded, "CurrencyStamina", "energy", "stamina", "0/0", 34);
+            BuildCurrencyPillPrefab(rounded, "CurrencyTicket", "ticket", "ticket", "0", 40);
+            BuildCurrencyPillPrefab(rounded, "CurrencyCoin", "coin", "coin", "0", 40);
+        }
+
+        private static void BuildCurrencyPillPrefab(Sprite rounded, string prefabName, string iconName,
+            string dialogPayload, string initialText, int fontSize)
+        {
+            // 锚点右上，尺寸写在预制体里；HudWindow 里只覆盖 anchoredPosition。
+            GameObject pill = RectNode(prefabName, null, new Vector2(1f, 1f), new Vector2(1f, 1f),
+                new Vector2(0.5f, 0.5f), new Vector2(250f, 100f), Vector2.zero);
             Image frame = AddImage(pill, Color.white, Art("MainMenu", "currency_frame"), Image.Type.Sliced);
             MakeButton(pill, frame, Color.white, new Color(0.94f, 0.94f, 0.94f, 1f));
 
             GameObject icon = RectNode("Icon", pill.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
                 new Vector2(0f, 0.5f), new Vector2(58f, 74f), new Vector2(20f, 0f));
-            AddIcon(icon, Art("MainMenu", iconName));
+            Image iconImage = AddIcon(icon, Art("MainMenu", iconName));
 
-            GameObject valueNode = RectNode("Value", pill.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), new Vector2(120f, 64f), new Vector2(18f, 0f));
-            AddText(valueNode, value, 40, TextDark, TextAnchor.MiddleCenter, FontStyle.Bold, true);
+            // 数字框收窄、右移一点，给右边的「+」留出位置（体力是 30/60，字比方块里的纯数字多）
+            GameObject valueNode = RectNode("Value", pill.transform, new Vector2(0.5f, 0.5f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(118f, 64f), new Vector2(6f, 0f));
+            Text valueText = AddText(valueNode, initialText, fontSize, TextDark, TextAnchor.MiddleCenter,
+                FontStyle.Bold, true);
 
             GameObject plus = RectNode("Plus", pill.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f),
                 new Vector2(1f, 0.5f), new Vector2(44f, 64f), new Vector2(-18f, 0f));
             AddText(plus, "+", 46, TextGreen, TextAnchor.MiddleCenter, FontStyle.Bold, true);
 
-            BindClick(pill, target, method);
+            UICurrencyPill component = pill.AddComponent<UICurrencyPill>();
+            SetObjectField(component, "icon", iconImage);
+            SetObjectField(component, "valueText", valueText);
+            SetStringField(component, "dialogPayload", dialogPayload);
 
             // 资源飞入落点时鼓一下；平时不呼吸，只在指定时刻 Punch()。
             UIPunchScale punch = pill.AddComponent<UIPunchScale>();
             SetBoolField(punch, "playOnEnable", false);
             SetBoolField(punch, "loop", false);
+            SetObjectField(component, "punch", punch);
 
-            return pill;
+            // 点击在自己的预制体里绑，窗口不需要知道
+            BindClick(pill, component, "OpenDialog");
+
+            SavePrefab(pill, PrefabDir + "/" + prefabName + ".prefab");
+        }
+
+        /// <summary>把资源格子预制体实例化到顶栏上，只覆盖位置，尺寸/内容都留在子预制体里。</summary>
+        private static UICurrencyPill PlacePill(string prefabName, GameObject parent, Vector2 position)
+        {
+            GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabDir + "/" + prefabName + ".prefab");
+            if (asset == null)
+            {
+                Debug.LogError("[CommonUI] missing currency pill prefab: " + prefabName);
+                return null;
+            }
+
+            GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(asset, parent.transform);
+
+            // 实例化会自动记一堆「和预制体一样」的重载（锚点 / 尺寸 / 缩放），
+            // 那样以后改格子尺寸顶栏不会跟着变。这里先把重载全撤掉，只留位置这一条。
+            PrefabUtility.RevertPrefabInstance(instance, InteractionMode.AutomatedAction);
+            instance.name = prefabName;
+            ((RectTransform)instance.transform).anchoredPosition = position;
+            return instance.GetComponent<UICurrencyPill>();
+        }
+
+        // ---------------------------------------------------------------- 一级分类页签
+
+        /// <summary>
+        /// 一个分类页签：圆角底 + 文字，选中态由 <see cref="UITabItem.SetSelected"/> 换色，
+        /// 所以按钮的 ColorTint 关掉（否则会和换色互相覆盖）。
+        /// </summary>
+        private static UITabItem BuildTab(GameObject board, Sprite rounded, string label, int index, float x, float y)
+        {
+            GameObject tab = RectNode("Tab" + index, board.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0.5f, 0.5f), new Vector2(140f, 76f), new Vector2(x, y));
+            Image background = AddImage(tab, new Color(1f, 1f, 1f, 0f), rounded, Image.Type.Sliced);
+            Button button = MakeButton(tab, background, Color.white, Color.white);
+            button.transition = Selectable.Transition.None;
+
+            GameObject labelObject = Stretch("Label", tab.transform);
+            Text labelText = AddText(labelObject, label, 28, TextMuted, TextAnchor.MiddleCenter,
+                FontStyle.Normal, true);
+
+            UITabItem item = tab.AddComponent<UITabItem>();
+            SetIntField(item, "index", index);
+            SetObjectField(item, "label", labelText);
+            SetObjectField(item, "background", background);
+
+            // 和列表行一样：按钮绑组件的 Click()，窗口订阅 Clicked 自己决定切哪个分类。
+            BindClick(tab, item, "Click");
+            return item;
         }
 
         // ---------------------------------------------------------------- 主界面
@@ -629,7 +688,7 @@ namespace CommonUIFramework.Editor
 
         /// <summary>
         /// 任务窗：今日进度（文字 + 进度条）+ 单列任务列表 + 底部「一键领取」。
-        /// 行高 150、间距 12，一屏放得下 5 行，第 6 行需要滚 —— 正好演示 ScrollRect 的滚动。
+        /// 行高 200、间距 12：上排描述 + 进度，下排奖励格，右侧前往 / 领取；一屏 3 行多，能滚起来。
         /// </summary>
         private static void BuildTask(Sprite rounded, Dictionary<string, GameObject> prefabs)
         {
@@ -652,7 +711,7 @@ namespace CommonUIFramework.Editor
             SetObjectField(window, "summaryFill", summaryFill);
 
             RectTransform content = AddScrollArea(board, 760f, 760f, -50f);
-            UIListView listView = AddListView(board, content, BuildTaskRow(rounded), 1, 0f, 150f, 12f);
+            UIListView listView = AddListView(board, content, BuildTaskRow(rounded), 1, 0f, 200f, 12f);
             SetObjectField(window, "listView", listView);
 
             GameObject claimAll = AddFooterButton(board, "BtnClaimAll", "一键领取", 0f, -530f,
@@ -660,6 +719,14 @@ namespace CommonUIFramework.Editor
             BindClick(claimAll, window, "ClaimAll");
             SetObjectField(window, "claimAllButton", claimAll.GetComponent<Button>());
             SetObjectField(window, "claimAllLabel", FindChild<Text>(claimAll, "Label"));
+
+            // 奖励图标表：下标 = TaskRewardKind（0 金币 / 1 兑换票 / 2 体力），换皮只改这个数组
+            SetArrayField(window, "rewardIcons", new UnityEngine.Object[]
+            {
+                Art("MainMenu", "coin"),
+                Art("MainMenu", "ticket"),
+                Art("MainMenu", "energy"),
+            });
 
             prefabs[root.name] = SavePrefab(root, PrefabDir + "/TaskWindow.prefab");
         }
@@ -671,8 +738,9 @@ namespace CommonUIFramework.Editor
         /// </summary>
         private static UIListItem BuildTaskRow(Sprite rounded)
         {
+            // 上排：任务描述 +（进度/目标）；下排：一排奖励格；最右：前往 / 领取。
             GameObject row = RectNode("TaskRow", null, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0.5f, 1f), new Vector2(760f, 150f), Vector2.zero);
+                new Vector2(0.5f, 1f), new Vector2(760f, 200f), Vector2.zero);
             Image background = AddImage(row, Color.white, Art("Popups", "popup_row"), Image.Type.Sliced);
             background.raycastTarget = true;
             MakeButton(row, background, Color.white, new Color(0.96f, 0.93f, 0.86f, 1f));
@@ -681,53 +749,53 @@ namespace CommonUIFramework.Editor
             SetObjectField(item, "background", background);
 
             GameObject title = RectNode("Title", row.transform, new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(0f, 1f), new Vector2(430f, 44f), new Vector2(26f, -14f));
+                new Vector2(0f, 1f), new Vector2(500f, 44f), new Vector2(30f, -16f));
             SetObjectField(item, "titleText",
-                AddText(title, "完成 5 局摸鱼", 30, TextDark, TextAnchor.MiddleLeft, FontStyle.Bold, true));
+                AddText(title, "等级提升至 58 级（0/1）", 32, TextDark, TextAnchor.MiddleLeft, FontStyle.Bold, true));
 
-            GameObject desc = RectNode("Desc", row.transform, new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(0f, 1f), new Vector2(430f, 32f), new Vector2(26f, -58f));
-            SetObjectField(item, "descText",
-                AddText(desc, "今天累计开 5 局", 22, TextMuted, TextAnchor.MiddleLeft, FontStyle.Normal, true));
+            // 4 个奖励格：96×96、间距 12，从左边 30 起排
+            TaskRewardSlot[] slots = new TaskRewardSlot[4];
+            for (int i = 0; i < slots.Length; i++) slots[i] = BuildTaskRewardSlot(row, rounded, i);
+            SetArrayField(item, "rewardSlots", slots);
 
-            Image progressFill;
-            AddProgressBar(row, "ProgressBar", 300f, 18f, new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(26f, -100f), rounded, out progressFill);
-            SetObjectField(item, "progressFill", progressFill);
-
-            GameObject progressText = RectNode("ProgressText", row.transform, new Vector2(0f, 1f),
-                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(110f, 32f), new Vector2(336f, -94f));
-            SetObjectField(item, "progressText",
-                AddText(progressText, "0/5", 22, TextMuted, TextAnchor.MiddleLeft, FontStyle.Bold, true));
-
-            Text coinAmount;
-            GameObject coinGroup = AddRewardGroup(row.transform, "CoinGroup", Art("MainMenu", "coin"), "×100",
-                new Vector2(460f, -44f), out coinAmount);
-            SetObjectField(item, "coinGroup", coinGroup);
-            SetObjectField(item, "coinText", coinAmount);
-
-            Text ticketAmount;
-            GameObject ticketGroup = AddRewardGroup(row.transform, "TicketGroup", Art("MainMenu", "ticket"), "×5",
-                new Vector2(460f, -88f), out ticketAmount);
-            SetObjectField(item, "ticketGroup", ticketGroup);
-            SetObjectField(item, "ticketText", ticketAmount);
-
-            GameObject claim = RectNode("Claim", row.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f),
-                new Vector2(1f, 0.5f), new Vector2(150f, 70f), new Vector2(-22f, 0f));
-            Image claimImage = AddImage(claim, Color.white, rounded, Image.Type.Sliced);
-            Button claimButton = MakeButton(claim, claimImage, new Color(0.85f, 0.44f, 0.19f, 1f),
-                new Color(0.94f, 0.55f, 0.27f, 1f));
-            GameObject claimLabelObject = Stretch("Label", claim.transform);
-            Text claimLabel = AddText(claimLabelObject, "领 取", 30, Color.white, TextAnchor.MiddleCenter,
+            GameObject action = RectNode("Action", row.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f),
+                new Vector2(1f, 0.5f), new Vector2(160f, 88f), new Vector2(-28f, 0f));
+            Image actionImage = AddImage(action, Color.white, rounded, Image.Type.Sliced);
+            Button actionButton = MakeButton(action, actionImage, new Color(0.34f, 0.58f, 0.36f, 1f),
+                new Color(0.42f, 0.66f, 0.44f, 1f));
+            GameObject actionLabelObject = Stretch("Label", action.transform);
+            Text actionLabel = AddText(actionLabelObject, "前 往", 32, Color.white, TextAnchor.MiddleCenter,
                 FontStyle.Bold, true);
-            SetObjectField(item, "claimButton", claimButton);
-            SetObjectField(item, "claimLabel", claimLabel);
-            BindClick(claim, item, "RaiseClick");
+            SetObjectField(item, "actionButton", actionButton);
+            SetObjectField(item, "actionLabel", actionLabel);
+            BindClick(action, item, "RaiseClick");
 
             BindClick(row, item, "RaiseClick");
 
             GameObject prefab = SavePrefab(row, PrefabDir + "/TaskRow.prefab");
             return prefab.GetComponent<TaskRow>();
+        }
+
+        /// <summary>奖励格：上面图标 44×44，下面数量，底是描金边的米黄小方块。</summary>
+        private static TaskRewardSlot BuildTaskRewardSlot(GameObject row, Sprite rounded, int index)
+        {
+            GameObject slot = RectNode("Reward" + index, row.transform, new Vector2(0f, 1f),
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(96f, 96f),
+                new Vector2(30f + index * 108f, -70f));
+            AddImage(slot, Color.white, Art("Popups", "popup_row"), Image.Type.Sliced);
+
+            GameObject icon = RectNode("Icon", slot.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0.5f, 1f), new Vector2(44f, 44f), new Vector2(0f, -10f));
+            Image iconImage = AddIcon(icon, Art("MainMenu", "coin"));
+
+            GameObject amount = RectNode("Amount", slot.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(0.5f, 0f), new Vector2(88f, 28f), new Vector2(0f, 8f));
+            Text amountText = AddText(amount, "0", 24, TextDark, TextAnchor.MiddleCenter, FontStyle.Bold, true);
+
+            TaskRewardSlot component = slot.AddComponent<TaskRewardSlot>();
+            SetObjectField(component, "icon", iconImage);
+            SetObjectField(component, "amount", amountText);
+            return component;
         }
 
         /// <summary>
@@ -843,22 +911,30 @@ namespace CommonUIFramework.Editor
             GameObject board = AddBoard(safe, 900f, 1240f);
             AddHeader(board, "图鉴", window, "CloseSelf");
 
+            // 一级分类页签：5 个 140×76、间距 10，整排 740 在 760 版心里居中（第 0 个是「全部」）。
+            string[] tabLabels = { "全部", "淡水", "海产", "稀有", "传说" };
+            UITabItem[] tabItems = new UITabItem[tabLabels.Length];
+            for (int i = 0; i < tabLabels.Length; i++)
+                tabItems[i] = BuildTab(board, rounded, tabLabels[i], i, -300f + i * 150f, -200f);
+            SetArrayField(window, "tabs", tabItems);
+            SetStringArrayField(window, "categories", tabLabels);
+
             GameObject summary = RectNode("Summary", board.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0.5f, 0.5f), new Vector2(760f, 52f), new Vector2(0f, -200f));
+                new Vector2(0.5f, 0.5f), new Vector2(760f, 52f), new Vector2(0f, -280f));
             SetObjectField(window, "summaryText",
                 AddText(summary, "已解锁  0/0", 28, TextDark, TextAnchor.MiddleCenter, FontStyle.Bold, true));
 
             Image summaryFill;
             AddProgressBar(board, "SummaryBar", 760f, 20f, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0f, -232f), rounded, out summaryFill);
+                new Vector2(0f, -314f), rounded, out summaryFill);
             SetObjectField(window, "summaryFill", summaryFill);
 
-            RectTransform content = AddScrollArea(board, 760f, 740f, -40f);
+            RectTransform content = AddScrollArea(board, 760f, 760f, -100f);
             UIListView listView = AddListView(board, content, BuildGalleryCell(rounded), 4, 172f, 210f, 14f);
             SetObjectField(window, "listView", listView);
 
             GameObject footer = RectNode("Footer", board.transform, new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(760f, 44f), new Vector2(0f, -520f));
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(760f, 44f), new Vector2(0f, -540f));
             AddText(footer, "集齐全部图鉴可解锁隐藏头像框", 24, TextMuted, TextAnchor.MiddleCenter,
                 FontStyle.Normal, true);
 
@@ -1378,6 +1454,22 @@ namespace CommonUIFramework.Editor
         }
 
         /// <summary>给数组型序列化字段整体赋值（例如转盘的 8 个奖项文字）。</summary>
+        private static void SetStringArrayField(UnityEngine.Object target, string field, string[] values)
+        {
+            SerializedObject serialized = new SerializedObject(target);
+            SerializedProperty property = serialized.FindProperty(field);
+            if (property == null || !property.isArray)
+            {
+                Debug.LogError("[CommonUI] missing string array field: " + target.GetType().Name + "." + field);
+                return;
+            }
+
+            property.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++)
+                property.GetArrayElementAtIndex(i).stringValue = values[i];
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         private static void SetArrayField(UnityEngine.Object target, string field, UnityEngine.Object[] values)
         {
             SerializedObject serialized = new SerializedObject(target);
