@@ -688,7 +688,7 @@ namespace CommonUIFramework.Editor
 
         /// <summary>
         /// 任务窗：今日进度（文字 + 进度条）+ 单列任务列表 + 底部「一键领取」。
-        /// 行高 200、间距 12：上排描述 + 进度，下排奖励格，右侧前往 / 领取；一屏 3 行多，能滚起来。
+        /// 行高 200、间距 12：上排描述 + 进度，下排奖励格，右侧前往 / 领取；一屏 4 行，超出继续滚。
         /// </summary>
         private static void BuildTask(Sprite rounded, Dictionary<string, GameObject> prefabs)
         {
@@ -701,16 +701,18 @@ namespace CommonUIFramework.Editor
             AddHeader(board, "每日任务", window, "CloseSelf");
 
             GameObject summary = RectNode("Summary", board.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0.5f, 0.5f), new Vector2(760f, 52f), new Vector2(0f, -200f));
+                new Vector2(0.5f, 0.5f), new Vector2(760f, 52f), new Vector2(0f, -188f));
             SetObjectField(window, "summaryText",
                 AddText(summary, "今日进度  0/0", 28, TextDark, TextAnchor.MiddleCenter, FontStyle.Bold, true));
 
             Image summaryFill;
             AddProgressBar(board, "SummaryBar", 760f, 20f, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0f, -232f), rounded, out summaryFill);
+                new Vector2(0f, -220f), rounded, out summaryFill);
             SetObjectField(window, "summaryFill", summaryFill);
 
-            RectTransform content = AddScrollArea(board, 760f, 760f, -50f);
+            // 4 行 × 200 + 3 × 12 = 836。视口给到 852，最后一行完整露出，
+            // 底边停在 -470，和「一键领取」按钮顶边 -478 留 8px 间隙，不会互相压。
+            RectTransform content = AddScrollArea(board, 760f, 852f, -44f);
             UIListView listView = AddListView(board, content, BuildTaskRow(rounded), 1, 0f, 200f, 12f);
             SetObjectField(window, "listView", listView);
 
